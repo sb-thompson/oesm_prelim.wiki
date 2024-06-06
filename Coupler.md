@@ -2,7 +2,7 @@
 
 In order for the *OSUVic ESM* and *PSUI ISM* to work together, a mechanism is needed to coordinate and exchange information between the two models. This is often called a coupler. For _OESM_, the coupler is a python script which directs the ESM and ISM runs and, through reading & writing netCDF files, allows the two models to exchange information. 
 
-Here, the coupler is contained in a single python script, typically titled *run_name.py*. This script is called by a .q file (typically run_name.q), which calls the coupler script and provides the necessary user-inputted run parameters. 
+Here, the coupler is contained in a single python script, typically titled *MODEL_RUN_NAME.py*. This script is called by a .q file (typically run_name.q), which calls the coupler script and provides the necessary user-inputted run parameters. 
 
 The script has three main sections: model parameters and relevant paths, ESM and ISM functions, and running the coupled model. Below, I'll give an overview of each section, go into detail about the components of each sections, and lastly provide a timeline for how the coupled model operates on a single timestep.
 
@@ -12,7 +12,19 @@ The first section of the coupler sets up all the user inputted model parameters 
 
 `python atmC_UVicEvap.py 11 atmC_UVicEvap 13500 15500 1`
 
- 
+ This line contains a series of inputs:
+
+* `atmC_UVicEvap.py`: This is the name of the coupler python script - this is what actually kicks the model run into gear. You will change this depending on the name of your coupler script, which typically aligns with the name of the model run.
+
+* `atmC_UVicEvap`: This is the name of your run, typically found at the end of your model folder name (ex: `uvic-pim_XX_MODEL-RUN-NAME`). The coupler will use this to locate the appropriate model run folder.
+
+* `11`: This is a series of inputs which turn on/off specific coupled model functions. The first digit tells the model whether ice sheet topography in the ISM can change (`1`) or not (`0`). The second digit indicates whether freshwater flux from the Antarctic ice sheet in is off (`0`), from the ISM (`1`), or set at a control value (`2`). This is also used to locate the appropriate model folder, so it's important your model folder name aligns with this input.
+
+* `13500 15500`: This is the start/end dates of the run. The first number is the model year the run starts at, which should correspond with the model year from the restart files. The second number is the model year the run should end on.
+
+* `1`: This indicates if the model runs is restart (`1`) or not (`0`)
+
+The early sections of the model parse these inputs into variables, which are then used in the coupler to direct the appropriate model behavior.
 
 
   
