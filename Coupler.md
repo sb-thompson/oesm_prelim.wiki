@@ -24,7 +24,13 @@ The first section of the coupler sets up all the user inputted model parameters 
 
 * `1`: This indicates if the model runs is restart (`1`) or not (`0`)
 
-The early sections of the model parse these inputs into variables, which are then used in the coupler to direct the appropriate model behavior.
+The early sections of the model parse these inputs into variables, which are then used in the coupler to direct the appropriate model behavior. 
+
+The second section of the coupler is a series of functions. Mostly, these are used to exchange information between the ISM and the ESM by transcribing information between files used by the ISM and ESM to determine things like climate information and ice sheet behavior. 
+
+The following section lists each function, with an overview of what each one does and which files are read/written by each function.
+
+ 
 
 
   
