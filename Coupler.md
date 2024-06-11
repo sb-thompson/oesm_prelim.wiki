@@ -44,7 +44,17 @@ The coupler further processes the ocean temperature variable by getting a weight
 
 `t400 = t302p * (57.2/155) + t457p * (97.5/155)`
 
+Next, the coupler creates the *climfile* by copying a template netCDF file from `/template/pim/climfile.nc` to `/pim/climfiles/DATE.nc`, where DATE is the current timestep.
+
+Next, it writes the variables above to the climfile:
+
+* `lat = lat1; lato = lat1`
+* `lon = lon1; lono=lon1`
+* `tair2m = sat`
+* `tocean = t400`
+* `precip = pre*31536.0` - 31536.0 converting the units from [kg/m2s] to [m/yr]
+* `evap = eva*31536.0`- see above
+
+The climfile also writes `pre*31536.0` to the variable `solarflux`, which is not used by the ISM (? Follow up on this)
 
 
-
-  
