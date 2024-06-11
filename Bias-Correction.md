@@ -38,4 +38,15 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
       enddo
 ```
 
+## Precipitation bias correction
+
+The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`, as follows:
+
+```
+cAAA no bias correction
+            if (tlapseprecip.ne.0.) then
+              zdt = rlapse*(togobs(i,j)-togctl(i,j))
+              pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
+            endif
+```
 
