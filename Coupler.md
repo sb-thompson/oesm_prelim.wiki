@@ -30,7 +30,21 @@ The second section of the coupler is a series of functions. Mostly, these are us
 
 The following section lists each function, with an overview of what each one does and which files are read/written by each function.
 
- 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`update_climfile(year, trans_icedata=True)`
+
+This function transcribes climate parameters from the OSUVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by OSUVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
+
+* latitude & longitude - `lat1` & `lat2` - coordinates for OSUVic
+* A_sat - `sat` - surface air temperature
+* F_precip - `pre` - precipitation
+* F_evap - `eva` - surface evaporation
+* O_temp - `t302p` & `t457p` - (ocean temperature twice, at depths 302 & 457 m)
+
+The coupler further processes the ocean temperature variable by getting a weighted average of the two temperatures to represent the ocean temperature at 400 m:
+
+`t400 = t302p * (57.2/155) + t457p * (97.5/155)`
+
+
 
 
   
