@@ -57,4 +57,8 @@ Next, it writes the variables above to the climfile:
 
 The climfile also writes `pre*31536.0` to the variable `solarflux`, which is not used by the ISM (? Follow up on this)
 
+If `trans_icedata = True` (the default), the coupler also updates the elevation of the surface of the ice sheet in the ISM.
 
+Earlier in the code, it calculates the 
+
+`surfelev = surfelev + dha`
