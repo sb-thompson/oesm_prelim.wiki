@@ -1,0 +1,23 @@
+## Overview
+
+In the ISM (? I don't think OSUVic does anything with bias correction), the model temperatures passed from OSUVic to the ISM can be bias corrections, i.e. (? adjusted from the calculated values based on differences between existing modeled values and observations). This (? does things).
+
+There are three sections of the model which can be corrected - atmospheric temperature, ocean temperature, and precipitation. Here, we go over each individual correction, where it is found in the code, and any relevant background Schmitty see's fit to write down.
+
+## Ocean temperature bias correction
+
+Found in the `iceocean.F` file in `/pim/Code_em021623`, the ocean bias correction is as follows:
+
+```
+c     apply bias correction (anomaly method):
+      do j=1,ny
+        do i=1,nx
+          if (tempocn(i,j).ne.vnull .and. dtcor(i,j).ne.vnull) then
+            tempocn(i,j) = tempocn(i,j) + dtcor(i,j)
+          endif
+        enddo
+      enddo
+```
+
+## Atmospheric temperature bias correction
+
