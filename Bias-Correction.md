@@ -21,3 +21,21 @@ c     apply bias correction (anomaly method):
 
 ## Atmospheric temperature bias correction
 
+The atmospheric bias correction is applied in `iceclimgcm.F` in `/pim/Code_em021623`, as follows:
+
+```
+c        Apply anomaly to air temp (additive) and precip (multiplic.)
+
+      do j=1,ny
+        do i=1,nx
+          zdt = rlapse*(togobs(i,j)-togctl(i,j))
+          do im=1,nmon
+            tmon(im,i,j) = tmon(im,i,j)
+     *                   + tmonobs(im,i,j)-tmonctl(im,i,j)
+     *                   + zdt
+          enddo
+        enddo
+      enddo
+```
+
+
