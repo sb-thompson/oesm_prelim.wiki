@@ -10,7 +10,9 @@ The script has three main sections: model parameters and relevant paths, ESM and
 
 The first section of the coupler sets up all the user inputted model parameters and defines the paths necessary for running OESM. When the .q file calls the coupler, it provides a series of inputs which the coupler parses into the user-inputted parameters required for OESM. An example call is:
 
-`python atmC_UVicEvap.py 11 atmC_UVicEvap 13500 15500 1`
+```py
+python atmC_UVicEvap.py 11 atmC_UVicEvap 13500 15500 1
+```
 
  This line contains a series of inputs:
 
@@ -30,7 +32,9 @@ The second section of the coupler is a series of functions. Mostly, these are us
 
 The following section lists each function, with an overview of what each one does and which files are read/written by each function.
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`update_climfile(year, trans_icedata=True)`
+```py
+update_climfile(year, trans_icedata=True)
+```
 
 This function transcribes climate parameters from the OSUVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by OSUVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
 
