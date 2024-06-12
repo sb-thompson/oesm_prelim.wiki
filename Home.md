@@ -12,13 +12,23 @@ When you create a run, or restart an existing run, you need to reset the restart
 
 Three restart files need to be copied, *restart.nc*, *restart_XXXXp*, and *restartin*. The first two set the initial conditions for the ESM, while the last sets the initial conditions for the ISM. Some example code for resetting the restart files is:
 
+```sh
+cp /home/mortense/models/fully_coupled/restart_files/rest.08500.01.01.nc ~/model_directory/uvic/data/restart.nc  
+cp /home/mortense/models/fully_coupled/restart_files/restart_8501p ~/model_directory/pim/ais/restart_8501p
+cp /home/mortense/models/fully_coupled/restart_files/restart_8501p ~/model_directory/pim/ais/restartin
 ```
-cp /home/mortense/models/fully_coupled/restart_files/rest.08500.01.01.nc /home/SchmittyThompson/fully_coupled_sbt/model_directory/uvic/data/restart.nc
-        
-cp /home/mortense/models/fully_coupled/restart_files/restart_8501p /home/SchmittyThompson/fully_coupled_sbt/model_directory/pim/ais/restart_8501p
 
-cp /home/mortense/models/fully_coupled/restart_files/restart_8501p /home/SchmittyThompson/fully_coupled_sbt/model_directory/pim/ais/restartin
+## ISM
+
+When performing a coupled run, you need to make sure that your ice model executable (`sheet_loveanom.exe`) which actually runs the model is up to date. If the ice model hasn't been modified (either in the `makeloveanom` instructions or in the model code itself), you are good to go. 
+
+If you have modified either `makeloveanom` or the model files (in our template, found in `/Code_em021623`), you need to recompile the ice model. Once you have made all of your changes, run:
+
+```sh
+gmake -f makeloveanom
 ```
+
+which will create a new sheet_loveanom.exe. Copy this file to `/ais`, and you have finished re-configuring the ice model.
 
 
 
