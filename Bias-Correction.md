@@ -40,11 +40,29 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
 
 ## Precipitation bias correction
 
-The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`, as follows:
+The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`. The larger code section is as follows:
 
 ```
-            pmon(im,i,j) = pmon(im,i,j) * zr
+      do j=1,ny
+        do i=1,nx
+          do im=1,nmon
+            zavc = pmonctl(im,i,j)
+            zavo = pmonobs(im,i,j)
+            zr = zavo / max (zavc, 1.e-6)
+            zr = max (.03, min (30., zr)) 
+            pmon(im,i,j) = pmon(im,i,j) * zr 
+cAAA no bias correction
+c            pmon(im,i,j) = zavo
+            if (tlapseprecip.ne.0.) then 
+              zdt = rlapse*(togobs(i,j)-togctl(i,j))
+              pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
+            endif
+          enddo
+        enddo
+      enddo
+
 ```
+The line `pmon(im,i,j) = pmon(im,i,j) * zr` (uncommented in the sample above) is the precipitation anomaly correction. (? double check this ?) `pmon` stores precipitation 
 
 
 
