@@ -42,7 +42,7 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
 
 The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`. The larger code section is as follows:
 
-```f
+```f90
       do j=1,ny
         do i=1,nx
           do im=1,nmon
