@@ -8,7 +8,14 @@ There are three sections of the model which can be corrected - atmospheric tempe
 
 Found in the `iceocean.F` file in `/pim/Code_em021623`, the ocean bias correction is as follows:
 
-```
+```f90
+      do j=1,ny
+        do i=1,nx
+          if (work(i,j).ne.vnulla .and. work2(i,j).ne.vnullb)
+   *        dtcor(i,j) = work(i,j) - work2(i,j)
+        enddo
+      enddo
+...
 c     apply bias correction (anomaly method):
       do j=1,ny
         do i=1,nx
@@ -19,11 +26,15 @@ c     apply bias correction (anomaly method):
       enddo
 ```
 
+The oceanic and atmospheric bias corrections generally function as $T_{Mod} - (T_{ModCTL} - T_{Obs})$
+
+Here, $(T_{ModCTL} - T_{Obs})$ is calculated in the upper section of the code block, with `work` read from the levitus dataset and `work2` read using the `loveclim_ocean_read` subroutine. This creates the `dtcor` variable, which is added to the ocean temperature to complete the bias correction.
+
 ## Atmospheric temperature bias correction
 
 The atmospheric bias correction is applied in `iceclimgcm.F` in `/pim/Code_em021623`, as follows:
 
-```
+```f90
 c        Apply anomaly to air temp (additive) and precip (multiplic.)
 
       do j=1,ny
@@ -62,12 +73,13 @@ c            pmon(im,i,j) = zavo
       enddo
 
 ```
-The line `pmon(im,i,j) = pmon(im,i,j) * zr` (uncommented in the sample above) is the precipitation anomaly correction. 
+The line `pmon(im,i,j) = pmon(im,i,j) * zr`f90 (uncommented in the sample above) is the precipitation anomaly correction. 
 
-The precipitation bias correction generally functions as: P_{Mod}*PObs/PModCTL
-
+The precipitation bias correction generally functions as: $P_{Mod}*P_{Obs}/P_{ModCTL}$
 
 (? double check this ?) `pmon` stores precipitation while `zr` is the bias correction. 
+
+To remove the precipitation bias correction, comment out `pmon(im,i,j) = pmon(im,i,j) * zr`
 
 
 
