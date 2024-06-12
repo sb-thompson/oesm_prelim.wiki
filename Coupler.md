@@ -32,6 +32,11 @@ The second section of the coupler is a series of functions. Mostly, these are us
 
 The following section lists each function, with an overview of what each one does and which files are read/written by each function.
 
+## Functions
+
+The following section reviews the major functions defined and used in the coupler, including details on which files are read/written by each function and the basic calculations done on climate/ice model data.
+
+
 ```py
 update_climfile(year, trans_icedata=True)
 ```
@@ -66,3 +71,11 @@ If `trans_icedata = True` (the default), the coupler also updates the elevation 
 Earlier in the code, it calculates the 
 
 `surfelev = surfelev + dha`
+
+```py
+update_rivers(year, FWA)
+```
+
+This function takes the different sources which make up ablation from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by OSUVic. 
+
+This function takes two parameters: `year` and `FWA`. `year` is the current model timestep and `FWA` is a user-defined variable configured earlier in the coupler which controls which modeled freshwater flux is being passed from the ISM to OSUVic. 
