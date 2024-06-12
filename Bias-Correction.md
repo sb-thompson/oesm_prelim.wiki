@@ -84,5 +84,9 @@ The precipitation bias correction generally functions as: $P_{Mod}*P_{Obs}/P_{Mo
 
 To remove the precipitation bias correction, comment out `pmon(im,i,j) = pmon(im,i,j) * zr`
 
+## On/Off
+
+To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get (? anomaly/obs information from 'coupled' files (in our case, OSUVic)).
+
 
 
