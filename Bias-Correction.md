@@ -49,6 +49,9 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
       enddo
 ```
 
+The atmospheric bias correction follows the same underlying structure as the oceanic temperature bias correction: $T_{Mod} - (T_{ModCTL} - T_{Obs})$, with the `tmonobs` variable read from the racmo dataset and `tmonctl` (? read from somewhere). (? zdt has something to do with the lapse rate.
+
+
 ## Precipitation bias correction
 
 The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`. The larger code section is as follows:
