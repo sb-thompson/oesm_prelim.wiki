@@ -62,7 +62,12 @@ c            pmon(im,i,j) = zavo
       enddo
 
 ```
-The line `pmon(im,i,j) = pmon(im,i,j) * zr` (uncommented in the sample above) is the precipitation anomaly correction. (? double check this ?) `pmon` stores precipitation 
+The line `pmon(im,i,j) = pmon(im,i,j) * zr` (uncommented in the sample above) is the precipitation anomaly correction. 
+
+The precipitation bias correction generally functions as: P_{Mod}*PObs/PModCTL
+
+
+(? double check this ?) `pmon` stores precipitation while `zr` is the bias correction. 
 
 
 
