@@ -89,4 +89,6 @@ To remove the precipitation bias correction, comment out `pmon(im,i,j) = pmon(im
 To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get (? anomaly/obs information from 'coupled' files (in our case, OSUVic)).
 
 
+## Observations
 
+You can also use observations in place of bias corrections in the model (? the model needs to read in the observations anyways). The goal with running the model with observations is to get a realistic ice sheet, allowing us to benchmark the model and maybe identify any outstanding issues (such as mass conservation).
