@@ -149,3 +149,5 @@ We were looking at this to get an idea about how runoff is calculated from soil 
         enddo
       enddo
 ```
+
+This create the `land_map` used above. Functionally, it looks at the `aicel` and `tmsk` variables, and if there is less than 0.5 fraction of land ice `aicel` and less than 0.5 of ocean `tmsk`, then it sets the cell in `land_map = L` (a.k.a. 0), which indicates there is dry land there. In ice age/ modern runs where Antarctica is glaciated, the `land_map` might no include any dry land around the AIS, but if Antarctica deglaciates, it will properly indicate dry land there!
