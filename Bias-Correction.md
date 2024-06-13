@@ -51,6 +51,7 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
 
 The atmospheric bias correction follows the same underlying structure as the oceanic temperature bias correction: $T_{Mod} - (T_{ModCTL} - T_{Obs})$, with the `tmonobs` variable read from the racmo dataset and `tmonctl` (? read from somewhere). (? zdt has something to do with the lapse rate.
 
+To remove the bias correction, comment out the lines `+ tmonobs(im,i,j)-tmonctl(im,i,j)` and `+ zdt`.
 
 ## Precipitation bias correction
 
