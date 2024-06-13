@@ -11,7 +11,11 @@
           icemsk(i,j) = (1.-aicel(i,j,2))
         enddo
       enddo
+```
 
+The above code creates a mask for the antarctic ice sheet; on the lat/lon grid, it takes the `aicel` mask (1 where land ice, fraction where part land ice, and 0 where no land ice) and essentially flips it. Where we have 1 on `aicel`, the `1. - aicel` flips it, so that we have 0 where land ice. Multiplying this structure (`icemsk`) means that any variable will zero-out where there is land ice, and fraction down where there is a fraction of land ice. 
+
+```f90
 !-----------------------------------------------------------------------
 !     sum (area integral) the precip over each basin
 !-----------------------------------------------------------------------
@@ -31,8 +35,13 @@ c            psum(n) = sbc(i,j,iro)*dxt(i)*cst(j)*dyt(j) + psum(n)
           endif
         enddo
       enddo
- 
- ...
+```
+
+This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the precipitation from that grid-cell into the `psum(n)` array. Run over each OSUVic grid cell, you get the integrated discharge for each river basin.
+
+What you're actually adding up is the (? surface boundary conditions (`sbc`)), x/y size of a grid-cell (`dxt`, `dyt`), (? `cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
+
+```f90
  
 !-----------------------------------------------------------------------
 !     calculate discharge for each discharge point in each basin
