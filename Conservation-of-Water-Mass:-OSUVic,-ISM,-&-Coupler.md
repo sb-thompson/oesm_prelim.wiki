@@ -72,7 +72,7 @@ What you're actually adding up is the (? surface boundary conditions (`sbc`)), x
 
 This calculates the total discharge for each discharge point (? totally directly quoted from above) and hands it over to the rest of OSUVic. It takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the `disch` varialbe, then (? updates the surface boundary conditions?). Below, it adds the liquid runoff from the `rivers.nc` file into the total discharge and surface boundary conditions. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
 
-??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something?
+??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Note: reads `runliq` in from `rivers.nc` on lines 156 - 160 in `rivmodel.f`.
 
 ## `embm.f`
 
