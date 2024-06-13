@@ -99,6 +99,8 @@ This calculates the total discharge for each discharge point (? totally directly
           endif
 ```
 
+(? I don't remember exactly why, but we were looking at `sbc(i,j,iro) = sbc(i,j,iro) + dts*runoff(i,j)` to look at the runoff variable, trying to wrap our heads around runoff (colloquial) in OSUVic. 
+
 ## `fluxes.f`
 
 ```f90
@@ -121,6 +123,8 @@ This calculates the total discharge for each discharge point (? totally directly
         enddo
       enddo
 ```
+
+We were looking at this to get an idea about how runoff is calculated from soil moisture. OSUVic gets land-based runoff from taking the water mass absorbed by soil moisture and, if there is any excess, adding that to liquid runoff from land. The code functions by looking at grid-cells where `tmsk .lt. 0.5 .and. land_map .eq. 0` (the (? ocean mask) is less than 0.5 and land exists, see below for how `land_map` is created), calculating the soil moisture absorption from (? specific humidity) (? and precipitation?). If the total moisture moving towards the soil is greater than the maximum soil moisture (`soilmax`), soil moisture is set to the maximum (`soilm(i,j,2) = soilmax`) and the remaining water is set into the runoff variable. 
 
 ## `setmtlm.f`
 
