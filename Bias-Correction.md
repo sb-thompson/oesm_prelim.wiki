@@ -93,3 +93,21 @@ To actually use this anomaly method, you need to have certain flags turned on in
 ## Observations
 
 You can also use observations in place of bias corrections in the model (? the model needs to read in the observations anyways). The goal with running the model with observations is to get a realistic ice sheet, allowing us to benchmark the model and maybe identify any outstanding issues (such as mass conservation).
+
+To use observations in place model or bias-corrected model data, you'll need to make some small code edits. 
+
+For the ocean temperatures, the code used in the bias corrections already reads in the observational ocean data (from the levitus dataset, found in `~/model_directory/pim/Data_levitus94`, saved as the variable `work`. In the code snippet from [above](#ocean-temperature-bias-correction), replace:
+
+```f90
+          if (tempocn(i,j).ne.vnull .and. dtcor(i,j).ne.vnull) then
+            tempocn(i,j) = tempocn(i,j) + dtcor(i,j)
+          endif
+```
+with
+
+```f90
+          if (work(i,j).ne.vnulla)
+     &       tempocn(i,j) = work(i,j)
+```
+
+This sets the ocean temperature variable (`tempocn`) to the observed ocean temperature (`work`).
