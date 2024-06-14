@@ -64,10 +64,6 @@ runliq [g/cm2/s]
 runfroz [cm/s]  
 ```
 
-The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins. 
-
-![River Basin](https://github.com/sb-thompson/oesm_prelim/assets/171873780/a8bc2fdd-89a9-45b3-93d7-43b8b33bcfa4)
-
 ```f90
       real icemsk(imt,jmt)
 !     ice mask = 1 (no ice) = 0 (ice)
@@ -82,6 +78,11 @@ The following code processes runoff from other parts of OSUVic (mainly from land
 ```
 
 The above code creates a mask for the antarctic ice sheet; on the lat/lon grid, it takes the `aicel` mask (1 where land ice, fraction where part land ice, and 0 where no land ice) and essentially flips it. Where we have 1 on `aicel`, the `1. - aicel` flips it, so that we have 0 where land ice. Multiplying this structure (`icemsk`) means that any variable will zero-out where there is land ice, and fraction down where there is a fraction of land ice. 
+
+The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins. 
+
+![River Basin](https://github.com/sb-thompson/oesm_prelim/assets/171873780/a8bc2fdd-89a9-45b3-93d7-43b8b33bcfa4)
+
 
 ```f90
 !-----------------------------------------------------------------------
@@ -107,7 +108,7 @@ The above code creates a mask for the antarctic ice sheet; on the lat/lon grid, 
 
 This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the precipitation from that grid-cell into the `psum(n)` array. Run over each OSUVic grid cell, you get the integrated discharge for each river basin.
 
-What you're actually adding up is the (? surface boundary conditions (`sbc`)), x/y size of a grid-cell (`dxt`, `dyt`), (? `cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
+What you're actually adding up is the surface boundary condition data for surface runoff (`sbc(i,j,iro)`), x/y size of a grid-cell (`dxt`, `dyt`), "cosine of "t" grid point latitude" (`cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
 
 ```f90
  
@@ -138,7 +139,11 @@ What you're actually adding up is the (? surface boundary conditions (`sbc`)), x
 
 ```
 
-This calculates the total discharge for each discharge point (? totally directly quoted from above) and hands it over to the rest of OSUVic. It takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the `disch` varialbe, then (? updates the surface boundary conditions?). Below, it adds the liquid runoff from the `rivers.nc` file into the total discharge and surface boundary conditions. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
+This calculates the total discharge for each discharge point (`ndis`) and hands it over to the rest of OSUVic. For each grid-cell, it looks to see if there is a discharge point at that point. If there is, it takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the local `disch` variable. 
+
+It then updates the surface boundary conditions for salt flux by taking the current surface boundary conditions for salt flux (`isflx`) and subtracting the average ocean sea surface salinity (`socn`) multiplied by the total basin discharge (`psum`) x discharge weights (`wdar`).
+
+Below, it adds the liquid runoff from the `rivers.nc` file into the total discharge and surface boundary conditions. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
 
 ??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Note: reads `runliq` in from `rivers.nc` on lines 156 - 160 in `rivmodel.f`.
 
