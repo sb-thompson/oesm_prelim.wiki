@@ -61,7 +61,7 @@ This code deals with water discharge in OSUVic, and thus is what we pass the ISM
 
 ```
 runliq [g/cm2/s] 
-runfroz [cm/s]  
+runfrz [cm/s]  
 ```
 
 ```f90
@@ -145,34 +145,25 @@ It then updates the surface boundary conditions for salt flux by taking the curr
 
 Next, it adds the liquid runoff (`runliq`) from the `rivers.nc` file (produced by the ISM) into the discharge variable (`disch`). It also updates surface boundary condition for salt flux again using the same processes as above. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
 
+At the very end, it calls `setbcx` to update the surface boundary condition for salt flux.
+
 ??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Update: no, it looks like discharge is in [g cm-2 s-1].
 
 ## `embm.f`
 
 ```f90
-          if (tmsk(i,j) .ge. 0.5) then
-            flux(i,j,isat) = flux(i,j,isat) + dts*(dnswr(i,j)
-     &                     - uplwr(i,j) - upltnt(i,j) - upsens(i,j))
-            flux(i,j,ishum) = flux(i,j,ishum) + dts*(precip(i,j)
-     &                      - evap(i,j))
-          elseif (land_map(i,j) .ne. 0) then
-            sbc(i,j,iat) = sbc(i,j,iat) + dts*(at(i,j,2,1)
-     &                   - elev(i,j)*rlapse)
-     &                   - hicel(i,j,2)*rlapse
-            sbc(i,j,irh) = sbc(i,j,irh) + dts*rh(i,j)
-            sbc(i,j,iaws) = sbc(i,j,iaws) + dts*sbc(i,j,iws)
-            sbc(i,j,iswr) = sbc(i,j,iswr) + dts*dnswr(i,j)
-            sbc(i,j,ipr) = sbc(i,j,ipr) + dts*precip(i,j)
-            if (psno(i,j) .ge. 0.) then
-              sbc(i,j,ips) = sbc(i,j,ips) + dts*psno(i,j)
-              sbc(i,j,ipr) = sbc(i,j,ipr) - dts*psno(i,j)
-            endif
+      do j=jsp1,jem1
+        do i=isp1,iem1
+          ...
           else
             sbc(i,j,iro) = sbc(i,j,iro) + dts*runoff(i,j)
           endif
+        ...
+        enddo
+      enddo
 ```
 
-(? I don't remember exactly why, but we were looking at `sbc(i,j,iro) = sbc(i,j,iro) + dts*runoff(i,j)` to look at the runoff variable, trying to wrap our heads around runoff (colloquial) in OSUVic. 
+This section of the code is what calculates the surface boundary condition for surface runoff (`sbc(i,j,iro`) on land (where `land_map(i,j) = 0`, i.e. in the `else` section of the code.) I'm removing the if/elseif section to streamline this section, but the removed code is found on lines 110 - 126 of `embm.f`. This section takes the `runoff` variable (calculated in `fluxes.f`), multiplies it by the timestep (`dts`), and saves it to the surface boundary condition. 
 
 ## `fluxes.f`
 
