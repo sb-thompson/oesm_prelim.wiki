@@ -1,3 +1,7 @@
+## Mass moved through coupler
+
+In the coupler file, some of the functions are primarily used to exchange water mass between the OSUVic and ISM models. The page 
+
 ## `rivmodel.f`
 
 ```f90
