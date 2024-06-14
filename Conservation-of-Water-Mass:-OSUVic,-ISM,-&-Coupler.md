@@ -139,13 +139,13 @@ What you're actually adding up is the surface boundary condition data for surfac
 
 ```
 
-This calculates the total discharge for each discharge point (`ndis`) and hands it over to the rest of OSUVic. For each grid-cell, it looks to see if there is a discharge point at that point. If there is, it takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the local `disch` variable. 
+This calculates the total discharge for each discharge point (`ndis`) and hands it over to the rest of OSUVic. For each grid-cell, it looks to see if there is a discharge point at that point. If there is, it takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the local `disch` ("discharge from continents (g cm-2 s-1)") variable. 
 
 It then updates the surface boundary conditions for salt flux by taking the current surface boundary conditions for salt flux (`isflx`) and subtracting the average ocean sea surface salinity (`socn`) multiplied by the total basin discharge (`psum`) x discharge weights (`wdar`).
 
-Below, it adds the liquid runoff from the `rivers.nc` file into the total discharge and surface boundary conditions. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
+Next, it adds the liquid runoff (`runliq`) from the `rivers.nc` file (produced by the ISM) into the discharge variable (`disch`). It also updates surface boundary condition for salt flux again using the same processes as above. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
 
-??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Note: reads `runliq` in from `rivers.nc` on lines 156 - 160 in `rivmodel.f`.
+??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Update: no, it looks like discharge is in [g cm-2 s-1].
 
 ## `embm.f`
 
