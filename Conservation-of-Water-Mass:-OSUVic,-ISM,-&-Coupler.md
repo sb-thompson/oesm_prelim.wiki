@@ -32,7 +32,28 @@ This concludes the water mass transfer from OSUVic to the ISM.
 
 ### `rivers.nc`
 
+The `rivers.nc` file, written by the coupler, is used to transcribe the water mass (liquid and frozen) lost by the Antarctic ice sheet into OSUVic. While options exist in the `update_rivers` function to use static or no freshwater flux, we are only interested in the dynamic water flux option here (see coupler page for more details).
 
+The water mass lost is read in from the ISM model through the `fort.92.nc` file, found in `/pim/ais`, which is updated every 1-year timestep with a wide range of ice model outputs. The variables used to get runoff are as follows:
+
+```
+runliqav  - total liquid runoff [m/yr] 
+runfrozav - total frozen runoff [m/yr]
+```
+
+`runliqav` is a sum of (VARIABLES), while `runfrozav` consists entirely of calving. In order to use this information in OSUVic, the coupler performs a series of unit conversion calculations:
+
+```
+runliq [g/cm2/s * m2] = runliqav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2] * 1 [g/cm3]
+runfroz [cm/s * m2]   = runfrozav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2]  
+```
+
+The runoff variables are then interpolated to the ice model grid and the `[m2]` unit removed when runoff is divided by the area of the ISM grid cell. The final runoff values written to the `rivers.nc` file are:
+
+```
+runliq [g/cm2/s] 
+runfroz [cm/s]  
+```
 
 ## `rivmodel.f`
 
