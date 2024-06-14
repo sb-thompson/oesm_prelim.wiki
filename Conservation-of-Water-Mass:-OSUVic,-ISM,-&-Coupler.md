@@ -55,7 +55,16 @@ runliq [g/cm2/s]
 runfroz [cm/s]  
 ```
 
-## `rivmodel.f`
+## `rivmodel.F`
+
+This code deals with water discharge in OSUVic, and thus is what we pass the ISM runoff to in order to integrate it into the OSUVic. I won't list it here, but the `rivmodel.F` file reads in `rivers.nc` on lines 193-219, fairly straightforward, bringing in the variables:
+
+```
+runliq [g/cm2/s] 
+runfroz [cm/s]  
+```
+
+The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins.
 
 ```f90
       real icemsk(imt,jmt)
@@ -84,9 +93,9 @@ The above code creates a mask for the antarctic ice sheet; on the lat/lon grid, 
           !ericmod sep20_2023, removing AIS runoff
           !ericmod oct26_2023, ON/OFF switch for AIS runoff
           !if (n .ne. 0) then                    !AIS runoff ON
-c          if (n .ne. 0 .and. n .ne. 61) then     !AIS runoff OFF
+!          if (n .ne. 0 .and. n .ne. 61) then     !AIS runoff OFF
           if (n .ne. 0) then
-c            psum(n) = sbc(i,j,iro)*dxt(i)*cst(j)*dyt(j) + psum(n)
+!            psum(n) = sbc(i,j,iro)*dxt(i)*cst(j)*dyt(j) + psum(n)
             psum(n) = sbc(i,j,iro)*dxt(i)*cst(j)*dyt(j)*icemsk(i,j)
      &              + psum(n)
           endif
