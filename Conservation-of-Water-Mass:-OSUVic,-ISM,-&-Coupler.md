@@ -64,7 +64,9 @@ runliq [g/cm2/s]
 runfroz [cm/s]  
 ```
 
-The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins.
+The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins. 
+
+![River Basin](https://github.com/sb-thompson/oesm_prelim/assets/171873780/a8bc2fdd-89a9-45b3-93d7-43b8b33bcfa4)
 
 ```f90
       real icemsk(imt,jmt)
