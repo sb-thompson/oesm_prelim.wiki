@@ -184,11 +184,13 @@ This section of the code is what calculates the surface boundary condition for s
               runoff(i,j) = c0
             endif
           endif
-        enddo
-      enddo
 ```
 
-We were looking at this to get an idea about how runoff is calculated from soil moisture. OSUVic gets land-based runoff from taking the water mass absorbed by soil moisture and, if there is any excess, adding that to liquid runoff from land. The code functions by looking at grid-cells where `tmsk .lt. 0.5 .and. land_map .eq. 0` (the (? ocean mask) is less than 0.5 and land exists, see below for how `land_map` is created), calculating the soil moisture absorption from (? specific humidity) (? and precipitation?). If the total moisture moving towards the soil is greater than the maximum soil moisture (`soilmax`), soil moisture is set to the maximum (`soilm(i,j,2) = soilmax`) and the remaining water is set into the runoff variable. 
+OSUVic gets land-based runoff from taking the water mass absorbed by soil moisture and, if there is any excess, adding that to liquid runoff from land. This section in the code calculates soil moisture and stores any excess water mass as runoff.  The code looks for grid-cells where `tmsk .lt. 0.5 .and. land_map .eq. 0` (the ocean mask is less than 0.5 and land exists, see below for how `land_map` is created). It calculates the soil moisture absorption from surface specific humidity (`ishum`, +), precipitation (`precip`, -), and precipitation as snow (`psno`, +). 
+
+Next, it takes soil moisture (`soilm`), subtracts the specific humidity flux (`ishum`) times the timestep (`dts`), (? takes a max), (? sets another part of `soilm` equal to the original soil moisture). Then, the code checks if the soil moisture is greater than the field capacity of soil water (`soilmax`)
+
+If the total moisture moving towards the soil is greater than the maximum soil moisture (`soilmax`), soil moisture is set to the maximum (`soilm(i,j,2) = soilmax`); if it's greater, it set's the soil moisture to the maximum and stores the remaining water in the runoff variable (`runoff`). If the soil moisture is less than the maximum, it stays at it's current value and runoff at that grid-cell is set to (? 0). 
 
 ## `setmtlm.f`
 
@@ -215,3 +217,7 @@ We were looking at this to get an idea about how runoff is calculated from soil 
 ```
 
 This create the `land_map` used above. Functionally, it looks at the `aicel` and `tmsk` variables, and if there is less than 0.5 fraction of land ice `aicel` and less than 0.5 of ocean `tmsk`, then it sets the cell in `land_map = L` (a.k.a. 0), which indicates there is dry land there. In ice age/ modern runs where Antarctica is glaciated, the `land_map` might no include any dry land around the AIS, but if Antarctica deglaciates, it will properly indicate dry land there!
+
+## Notes
+
+So when OSUVic calculates runoff, it does take humidity (? evap for us?) into account, as the land runoff variable accounts for water mass loss due to humidity. Since the liquid runoff from the ice model also takes evaporation into account (it's used when calculating the mass balance), then the land and ice runoff both account for evaporation, and it may not be the source of our ice vs salinity problem.
