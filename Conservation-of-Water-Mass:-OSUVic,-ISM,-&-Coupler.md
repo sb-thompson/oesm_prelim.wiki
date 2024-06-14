@@ -1,6 +1,38 @@
 ## Mass moved through coupler
 
-In the coupler file, some of the functions are primarily used to exchange water mass between the OSUVic and ISM models. The page 
+In the coupler file, some of the functions are primarily used to exchange water mass between the OSUVic and ISM models. The Coupler page goes into greater detail, but we list the water mass information exchanged below for reference.
+
+### `climfile.nc` 
+
+The climfile transcribes climate and water mass information from OSUVic into the ice sheet model using the `climfile`. The climfiles are written by the coupler and found in the `/pim/climfiles` directory. Each file is named `DATE.nc`, with DATE representing the model timestep in years. One climfile is written per 1-year model timestep. The information in this file starts out in the `tavg.DATE.01.01.nc` file, written yearly by OSUVic (? but deleted at the end of a ?timestep? unless the year is an OSKIP year). From `tavg`, the coupler reads in the following variables:
+
+```
+latitude, - OSUVic grid
+longitude  
+A_sat     - surface air temperature [°C]
+F_precip  - precipitation []
+F_evap    - evaporation []
+O_temp    - ocean temperature [], at 302 and 457 m
+```
+
+The coupler takes a weighted average of the two `O_temp` levels to get the ocean temperature at 400 m, which is compatible with the depth intervals used in the ice model.
+
+From here, the coupler writes these variables into the `climfile` as follows:
+
+```
+lat; lato = latitude
+lon; lono = longitude
+tair2m    = A_sat
+tocean    = O_temp at 400 m
+precip    = F_precip [] x 31536.0 []
+evap      = F_evap [] x 31536.0 []
+```
+
+This concludes the water mass transfer from OSUVic to the ISM.
+
+### `rivers.nc`
+
+
 
 ## `rivmodel.f`
 
