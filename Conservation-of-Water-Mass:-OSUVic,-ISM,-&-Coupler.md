@@ -106,7 +106,7 @@ The following code processes runoff from other parts of OSUVic (mainly from land
       enddo
 ```
 
-This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the precipitation from that grid-cell into the `psum(n)` array. Run over each OSUVic grid cell, you get the integrated discharge for each river basin.
+This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the runoff from that grid-cell into the `psum(n)` array. Run over each OSUVic grid cell, you get the integrated discharge for each river basin.
 
 What you're actually adding up is the surface boundary condition data for surface runoff (`sbc(i,j,iro)`), x/y size of a grid-cell (`dxt`, `dyt`), "cosine of "t" grid point latitude" (`cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
 
