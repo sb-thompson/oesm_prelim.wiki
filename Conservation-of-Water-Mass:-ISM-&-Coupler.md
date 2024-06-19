@@ -1,6 +1,10 @@
-### `iceclimall.F`
+### `iceshow.F`
 
 ```f90
+subroutine icetabbud(...)
+
+...
+
           zacc =   (   budgsnow(i,j)
      *               + budgrain(i,j)
      *             ) * zfedge
@@ -13,9 +17,18 @@
 
           totacc  = totacc  + zacc*darea(i,j)*dt
           totabl  = totabl  + zabl*darea(i,j)*dt
-```
 
-```f90
+            runliqav(i,j)    = runliqav(i,j)
+     *                       + zbasp*dt
+     *                       - zbfrm*dt
+     *                       + zocme*dt
+     *                       + zface*dt
+            runfrozav(i,j)   = runfrozav(i,j)
+     *                       + zcalv*dt
+     *                       + zclif*dt
+
+...
+
 c           apply corrections for budgneg: 
             zsnow = budgsnow(i,j) *zfedge + zdsn
             zrain = budgrain(i,j) *zfedge
