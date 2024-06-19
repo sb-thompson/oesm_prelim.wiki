@@ -1,0 +1,57 @@
+### `iceclimall.F`
+
+```f90
+          zacc =   (   budgsnow(i,j)
+     *               + budgrain(i,j)
+     *             ) * zfedge
+          zabl =   (                 budgevap(i,j)
+     *                             + baseperc(i,j) - basefrml(i,j)
+     *               + oceanmelt(i,j)
+     *             ) * zfedge
+     *             + facemelt(i,j) + cliffmelt(i,j) + calvice(i,j)
+     *             - budgneg(i,j)
+
+          totacc  = totacc  + zacc*darea(i,j)*dt
+          totabl  = totabl  + zabl*darea(i,j)*dt
+```
+
+```f90
+c           apply corrections for budgneg: 
+            zsnow = budgsnow(i,j) *zfedge + zdsn
+            zrain = budgrain(i,j) *zfedge
+            zevap = budgevap(i,j) *zfedge * zfac
+            zbasp = baseperc(i,j) *zfedge * zfac
+            zbfrm = basefrml(i,j) *zfedge * zfac
+            zocme = oceanmelt(i,j)*zfedge * zfac
+            zcalv = calvice(i,j)          * zfac
+            zface = facemelt(i,j)         * zfac
+            zclif = cliffmelt(i,j)        * zfac
+
+            totrain = totrain + zrain*darea(i,j)*dt
+            totbasp = totbasp - zbasp*darea(i,j)*dt
+            totbasf = totbasf + zbfrm*darea(i,j)*dt
+            totocme = totocme - zocme*darea(i,j)*dt
+            totcalv = totcalv - zcalv*darea(i,j)*dt
+            totface = totface - zface*darea(i,j)*dt
+            totclif = totclif - zclif*darea(i,j)*dt
+
+            zacc2 = zsnow + zrain
+            zabl2 = zevap + zbasp - zbfrm + zocme
+     *                    + zface + zclif + zcalv
+
+            totacc2  = totacc2 + zacc2*darea(i,j)*dt
+            totabl2  = totabl2 + zabl2*darea(i,j)*dt
+
+            totare2  = totare2 + zfedge*darea(i,j)
+
+            oceanmeltav(i,j) = oceanmeltav(i,j) + zocme*dt
+            facemeltav(i,j)  = facemeltav(i,j)  + zface*dt
+            cliffmeltav(i,j) = cliffmeltav(i,j) + zclif*dt
+            calviceav(i,j)   = calviceav(i,j)   + zcalv*dt
+```
+
+### `iceutil.F`
+
+```f90
+      dt  = 86400.
+```
