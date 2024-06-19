@@ -26,9 +26,13 @@ subroutine icetabbud(...)
             runfrozav(i,j)   = runfrozav(i,j)
      *                       + zcalv*dt
      *                       + zclif*dt
+```
 
-...
+This subroutine calculates the individual melt components and sums them to get the total ablation and accumulation. It also sums the individual melt/mass loss components to get the `runliqav` and `runfrozav` variables passed from the ISM to OSUVic through the `rivers.nc` file. 
 
+`runliqav` is a combination of basal melt (? `baseperc`/`zbasp`), refreezing at the base (`basefrml`/`zbfrm`), ocean melt (`oceanmelt`/`zocme`), and face melt (`facemelt`/`zface`). `runfrozav` combines calving (`calvice`/`zcalv`) and cliff failure (`cliffmelt`/`zcliff`). The total ablation sums all these terms, in addition to surface evaporation (`budgevap`). 
+
+```f90
 c           apply corrections for budgneg: 
             zsnow = budgsnow(i,j) *zfedge + zdsn
             zrain = budgrain(i,j) *zfedge
