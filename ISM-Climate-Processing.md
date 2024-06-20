@@ -12,6 +12,13 @@
 ### Model
 
 ```f90
+!^^^^^^^^^^^^^^^^^^^^^^^
+#elif defined (LOVECLIP)
+!^^^^^^^^^^^^^^^^^^^^^^^
+          call readloveclim (todrive(1,1,1,m), 'surfelev', 1)
+
+...
+
 !%%%%%%%%%%%%%%%%%%%%%%%
 #elif defined (LOVECLIP)
 !%%%%%%%%%%%%%%%%%%%%%%%
