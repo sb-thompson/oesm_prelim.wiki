@@ -56,8 +56,7 @@ See ISM Climate processing for reading in `emon` from ` subroutine climate_gcm(.
 !     do also for evap,melt, assuming treatments above yield liq equiv: 
       budgevap = budgevap * (1000./rhoice)
       budgmelt = budgmelt * (1000./rhoice)
-...
-
 ```
 
+From here it calls a `surfmodelX` subroutine (also found in `iceclimall.F`). The `surfmodel` subroutines do seem to set budgevap equal to 0, so I can't quite figure out where it might be used. Maybe while it's still in `emon` form?
 
