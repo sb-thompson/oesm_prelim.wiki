@@ -37,6 +37,12 @@
      *             indl, weil, indb, weib, nx, ny, nmon)
       call intg2i (prge, nlong, nlatg, pmon,
      *             indl, weil, indb, weib, nx, ny, nmon)
+
+#  if defined (LOVECLIP)
+      call intg2i (evge, nlong, nlatg, emon, 
+     *             indl, weil, indb, weib, nx, ny, nmon)
+      call intg2i (qsge, nlong, nlatg, qmon, 
+     *             indl, weil, indb, weib, nx, ny, nmon)
 ```
 
 ### Control
