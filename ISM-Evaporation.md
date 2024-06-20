@@ -37,3 +37,20 @@ See ISM Climate processing for reading in `emon` from ` subroutine climate_gcm(.
      *                     emon,      qmon,
 ```
 
+```f90
+#if defined (LOVECLIP) 
+c     set annual mean evaporation.                               dp 3/23
+c     (evap is ignored by all surfmodel[1,2,...], which set budgevap=0).
+c     (emon is 0 except LOVECLIM).
+c     (nb: For LOVEANOM, evap is not corrected (emonctl not used),
+c     becaue there is no available modern observed evap dataset).
+      evsurf = 0.
+      do m=1,nmon
+        evsurf = evsurf + emon(m)*ndaypm(m)/365.
+      enddo
+      budgevap = evsurf
+#endif
+```
+
+
+
