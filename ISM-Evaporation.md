@@ -38,6 +38,20 @@ See ISM Climate processing for reading in `emon` from ` subroutine climate_gcm(.
 ```
 
 ```f90
+#  else 
+      if (nyear.eq.0) nyear = 2
+      call surfmodel3 (                 ! default, as old standard model
+#  endif
+...
+     *                 budgsnow, budgrain, budgmelt, budgevap, 
+     *                 hs, tsurf, tsurfi, 
+     *                 sdt, nspy, dtimed, nyear, i, j 
+     *                 )
+```
+
+It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calculation doesn't use evaporation, but the model saves `emon` into `budgevap` after it runs the PDD model.
+
+```f90
 #if defined (LOVECLIP) 
 !     set annual mean evaporation.                               dp 3/23
 !     (evap is ignored by all surfmodel[1,2,...], which set budgevap=0).
@@ -57,6 +71,4 @@ See ISM Climate processing for reading in `emon` from ` subroutine climate_gcm(.
       budgevap = budgevap * (1000./rhoice)
       budgmelt = budgmelt * (1000./rhoice)
 ```
-
-From here it calls a `surfmodelX` subroutine (also found in `iceclimall.F`). The `surfmodel` subroutines do seem to set budgevap equal to 0, so I can't quite figure out where it might be used. Maybe while it's still in `emon` form?
 
