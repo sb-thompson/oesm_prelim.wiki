@@ -94,17 +94,24 @@ It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calc
      *                budgmelt, baseperc, basefrml, 
      *                oceanmelt, facemelt, msector,
      *                budgall, ubal, vbal,
-
+...
+!     Set net ice budget for convenient passing to icedyn, output.
 ```
+(Lines 2080-2088)
 
 ```f90
-
+            if (maskwater(i,j).eq.0 .and. bedge(i,j).gt.0.) then 
+              zfedge = 1. 
+            else
+              zfedge = fedge(i,j)
+            budgall(i,j) = 
+     *                 (   budgsnow(i,j) - budgevap(i,j) 
+     *                   + budgrain(i,j) - baseperc(i,j) + basefrml(i,j)
+     *                   - oceanmelt(i,j)
+     *                 ) * zfedge
+     *                 - facemelt(i,j)
 ```
 
-
-
-
-(Lines 2080-2088)
 
 
 
