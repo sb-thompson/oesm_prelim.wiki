@@ -72,3 +72,39 @@ It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calc
       budgmelt = budgmelt * (1000./rhoice)
 ```
 
+## `icectl.F`
+
+```f90
+!          Set surface climate, budg[snow,rain,evap,melt], tsurf[i]
+
+        call climate_all (budgsnow, budgrain, budgevap, budgmelt,
+     *                    tsurf, tsurfi,
+     *                    h, hs, hsbal, hb, maskwater,
+     *                    tog, tmon, pmon,
+#if defined (LOVECLIP)
+     *                    emon, qmon,
+```
+(Lines 1891-1896) Surface climate variables
+
+```f90
+!          Set oceanmelt, facemelt, div, calvice 
+...
+          call ocean (h, hs, hb, hw, hbal, maskwater,
+     *                budgsnow, budgevap, budgrain, 
+     *                budgmelt, baseperc, basefrml, 
+     *                oceanmelt, facemelt, msector,
+     *                budgall, ubal, vbal,
+
+```
+
+```f90
+
+```
+
+
+
+
+(Lines 2080-2088)
+
+
+
