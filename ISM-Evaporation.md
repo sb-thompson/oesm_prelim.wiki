@@ -48,6 +48,7 @@ See ISM Climate processing for reading in `emon` from ` subroutine climate_gcm(.
      *                 sdt, nspy, dtimed, nyear, i, j 
      *                 )
 ```
+(lines 1055-1066)
 
 It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calculation doesn't use evaporation, but the model saves `emon` into `budgevap` after it runs the PDD model.
 
@@ -65,6 +66,7 @@ It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calc
       budgevap = evsurf
 #endif
 ```
+(lines 1075-1086)
 
 ```f90
 !     do also for evap,melt, assuming treatments above yield liq equiv: 
@@ -112,6 +114,44 @@ It's AFTER this that the ice-model saves `emon` into `budgevap`. So the PDD calc
      *                 - facemelt(i,j)
 ```
 
+```f90
+        call icedyn (h, hs, hb, hbsd, hw, sedim, t,
+     *               arhap, s1a0, s1b0, s2a0, s2b0, heath, heatb,
+     *               budgall, budgneg, cliffmelt, calvice, crevliq,
+```
 
+```f90
+        do j=1,ny
+          do i=1,nx
+            budgall(i,j) = budgall(i,j) - cliffmelt(i,j) - calvice(i,j)
+          enddo
+        enddo
+```
+
+## `iceocean.F`
+
+```f90
+#if defined (CALVING)
+...
+        call calving (h, hs, fedge, hedge, maskwater, 
+     *                budgsnow, budgevap, budgrain, 
+     *                budgmelt, baseperc, basefrml, oceanmelt, 
+     *                budgall,  ubal,     vbal, 
+```
+
+## `icedyn.F`
+
+```f90
+!        Explicitly apply surface mass balance to ice thickness.
+!        cliffmelt and calvice are not yet included in budgall
+!        (set/modified in cliffcalc), so appear explicitly here.
+...
+          h1(i,j) = h1(i,j)
+     *            + (budgall(i,j) - cliffmelt(i,j) - calvice(i,j))*dt
+        enddo
+      enddo
+
+```
+(lines 941-955)
 
 
