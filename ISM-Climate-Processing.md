@@ -87,6 +87,123 @@
 ```
 Find `subroutine climate_param(...)` in `iceclimparam.F`
 
-###
+## `iceocean.F`
+
+Null values under ice shelves?
+
+### Correction itself!
+
+```f90
+        do j=1,ny
+          do i=1,nx
+            if (work(i,j).ne.vnulla .and. work2(i,j).ne.vnullb)
+     *        dtcor(i,j) = work(i,j) - work2(i,j)
+          enddo
+        enddo
+...
+!     apply bias correction (anomaly method):
+      do j=1,ny
+        do i=1,nx
+          if (tempocn(i,j).ne.vnull .and. dtcor(i,j).ne.vnull) then
+            tempocn(i,j) = tempocn(i,j) + dtcor(i,j)
+          endif
+        enddo
+      enddo
+
+```
+
+### Model
+
+```f90
+      call loveclim_ocean_read (tempocn, maskwater, h, hw, vnull,
+     *                          0, 0, timeice)
+```
+
+```f90
+      subroutine loveclim_ocean_read (tempocn, maskwater, h, hw, vnull,
+     *                                ifforce, ifctl, timeice)
+...
+          call readloveclim (tempo, 'tocean', 1)
+```
+
+### Control
+
+```f90
+        call loveclim_ocean_read (work2, maskwater, h, hw, vnullb,
+     *                            1, 1, 0.)
+```
+The second `1` in the call is defining the `ifctl` parameter (see below), which tells the function to use the `readlovectl1` entry, which is what we use in the `-DLOVEANOM` method.
+
+```f90
+      subroutine loveclim_ocean_read (tempocn, maskwater, h, hw, vnull,
+     *                                ifforce, ifctl, timeice)
+...
+          call readlovectl  (tempo, 'tocean', 1)    ! for anomaly method
+```
+
+Reads in control ocean information
+
+### Observed
+
+```f90
+        call levitus_read (work,  maskwater, vnulla, 1, 0.)
+```
+
+```f90
+      subroutine levitus_read (tempocn, maskwater,vnull,ifforce,timeice)
+...
+!     WOA 2009:
+      parameter (cf = 'woa09_temperature_annual_1deg.nc')
+...
+        cfilin = cpathhome(1:lenchr(cpathhome)) //
+     *           '/Data_levitus94/' // cf
+        rcode = nf_open(cfilin, nf_nowrite, ncid)
+```
+(Actually seems to use woa instead of levitus, just keeps the name of the function)
+
+## `iceloveclim.F`
+
+```f90
+      subroutine readloveclim (arr, cvarin, nmonin)
+
+!     Reads nc file written by Loveclim before each ice model segment 
+!     of coupled runs, for one field, returned in arr on LC grid.
+!     LC grid is global spectral T21 (nlong=64, nlatg=32). 
+!     Netcdf field names (cvarin) are: 
+!       surfelev  = surface elevation (m)
+!       tair2m    = 2-m surface air temperature (C)
+!       precip    = precipitation (m/y liquid equiv)
+!       evap      = evaporation (m/y liquid equiv)
+!       solarflux = incident downward solar flux (W/m2), sfc or TOA(?)
+!       tocean    = ocean temperature at ~400 m depth (C)
+!       icefrac   = fraction of LC cell with ice
+!       oceanfrac = fraction of LC cell with ocean
+!     nmonin = number of months to be read (1 or 12)
+!     Null data value is vnull_lc (set in comiceloveclim.h)
+```
+
+```f90
+      cfile = climfilein
+...
+      rcode = nf_open(cfile, nf_nowrite, ncid)
+```
+
+Does something with gaussian grids here. Oh joy.
+
+```f90
+      do im=1,nmonin
+        do j=1,nlatg
+          do i=1,nlong
+            arr(i,j,im) = arrin(i,j,im)
+!           protect against precip=0, for anomaly ratios (iceclimgcm.F)
+!           (units are m/yr):
+            if (cvar.eq.'precip') arr(i,j,im) = max (arr(i,j,im),.001)
+          enddo
+        enddo
+      enddo
+```
+
+
+
 
 
