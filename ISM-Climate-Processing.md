@@ -9,6 +9,26 @@
      *                   + zdt
 ```
 
+### Variables
+
+```f90
+      dimension
+     *  tog(nx,ny),
+     *  tmon(nmon,nx,ny),  pmon(nmon,nx,ny),
+#if defined (LOVECLIP)
+     *  emon(nmon,nx,ny),  qmon(nmon,nx,ny),
+...
+#if defined (RCMANOM) || defined (LOVEANOM) || defined (CSMANOM)
+      dimension
+     *  togobs(nx,ny), tmonobs(nmon,nx,ny), pmonobs(nmon,nx,ny),
+     *  todrivectl(nlong,nlatg),         togectl(nlong,nlatg),
+     *  tadrivectl(nlong,nlatg,nmon),    tagectl(nmon,nlong,nlatg),
+     *  prdrivectl(nlong,nlatg,nmon),    prgectl(nmon,nlong,nlatg),
+     *  togctl(nx,ny),
+     *  tmonctl(nmon,nx,ny),
+     *  pmonctl(nmon,nx,ny)
+```
+
 ### Model
 
 ```f90
@@ -112,6 +132,16 @@ Null values under ice shelves?
 
 ```
 
+### Variables
+
+```f90
+      dimension
+...
+     *  tempocn(nx,ny),
+...
+      dimension work(nx,ny), work2(nx,ny)
+```
+
 ### Model
 
 ```f90
@@ -125,6 +155,8 @@ Null values under ice shelves?
 ...
           call readloveclim (tempo, 'tocean', 1)
 ```
+
+Only reads in one month - ocean temperature is purely a yearly value?
 
 ### Control
 
