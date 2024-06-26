@@ -1,6 +1,6 @@
 ## `iceclimgcm.F`
 
-### Correction Itself!
+### Correction Itself! - Atmospheric Temperature
 ```f90
           zdt = rlapse*(togobs(i,j)-togctl(i,j))
           do im=1,nmon
@@ -106,6 +106,25 @@
      *                      1., 0.)
 ```
 Find `subroutine climate_param(...)` in `iceclimparam.F`
+
+### Correction itself! - Precipitation
+
+```f90
+          do im=1,nmon
+            zavc = pmonctl(im,i,j)
+            zavo = pmonobs(im,i,j)
+            zr = zavo / max (zavc, 1.e-6)
+            zr = max (.03, min (30., zr))
+c            pmon(im,i,j) = pmon(im,i,j) * zr
+cAAA no bias correction
+c            pmon(im,i,j) = zavo
+            if (tlapseprecip.ne.0.) then
+              zdt = rlapse*(togobs(i,j)-togctl(i,j))
+              pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
+            endif
+          enddo
+```
+
 
 ## `iceocean.F`
 
