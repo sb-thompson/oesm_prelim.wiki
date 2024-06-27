@@ -76,6 +76,39 @@ Earlier in the code, it calculates the
 update_rivers(year, FWA)
 ```
 
-This function takes the different sources which make up ablation from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by OSUVic. 
+This function takes the different sources which make up mass loss from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by OSUVic. 
 
 This function takes two parameters: `year` and `FWA`. `year` is the current model timestep and `FWA` is a user-defined variable configured earlier in the coupler which controls which modeled freshwater flux is being passed from the ISM to OSUVic. 
+
+Since this function has to interpolate between the ice model and OSUVic grids, it reads OSUVic latitude and longitude from the `/uvic/data/G_mskt.nc` file, stored as 'lat2` & `lon2` and in meshgrid form as `lats2` and `lons2`. It also calculates the area of the  from the OSUVic grid, (? used in later calculations):
+
+```py
+    areao = np.sum(3.6 * 1.8 * np.cos(lats2 * np.pi / 180) * (6.371e6 * np.pi / 180)**2 * (tmsk == 1))
+```
+
+It also runs through a (to me at least) complicated process of creating masks which record the position of ice sheet discharge on the UVic grid, eventually stored as `d_cij['ais']` (an array of masks) and `d_cjj['ais']` (array of true/false masks). 
+
+The rest of the function deals with two runoff variables - `runliq` (liquid runoff) and `runfrz` (frozen runoff). Both are calculated in the ice model via different mass loss/gain sources and stored in the `fort.92.nc` file. From the ice model, the function reads in:
+
+* `runliqav` [m/yr] - Liquid runoff
+* `runfrozav` [m/yr] - Frozen runoff
+* `darea` [m2] - Grid area
+
+It saves these to new variables with associated unit conversions for the mass loss variables:
+
+* `runliq{0/1} [g/cm2s] = runliqav [m/yr] / 31556926. [s/yr] * 100 [cm/m] * area1 [m2] * 1 [g/cm3]`
+* `runfrz{0/1} [cm/s] = runfrozav [m/yr] / 31556926. [s/yr] * 100 [cm/m] * area1 [m2]`
+
+Where 0/1 delineates runoff from the control versus current timesteps respectively.
+
+Next, it performs different actions depending on the value of `FWA` (stored as `FWI` in the for loop used in the calculation):
+
+* `if FWI == 0:` Set's both `runliq1` and `runfrz1` equal to 0, i.e. no freshwater flux from the ice sheet
+* `elif FWI == 1:` This reads in the current runoff values from the `fort.92.nc` file and saves them to `runliq1` and `runfrz1`
+* `elif FWI == 2:` This sets `runliq1 = runliq0` and `runfrz1 = runfrz0`, i.e. the freshwater flux is from the control run
+* `else:` FWI wasn't 0/1/2, throws an error and breaks
+
+ 
+ 
+
+
