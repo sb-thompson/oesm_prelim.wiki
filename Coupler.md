@@ -118,6 +118,12 @@ It then performs a freshwater flux correction, which is dependent on the `FWC` v
 
 Lastly, it saves `runliq2` into `runliq` and `runfrz2` into `runfrz`, then writes them to the current timestep rivers file, copied initially from `/uvic/data/rivers.nc` into `/uvic/rivers/rivers.YEAR.nc`.
 
+### `update_icedata`
+
+```py
+update_icedata(year)
+```
+
 
  
 
