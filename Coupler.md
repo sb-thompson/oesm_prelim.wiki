@@ -37,9 +37,7 @@ The following section lists each function, with an overview of what each one doe
 The following section reviews the major functions defined and used in the coupler, including details on which files are read/written by each function and the basic calculations done on climate/ice model data.
 
 
-```py
-update_climfile(year, trans_icedata=True)
-```
+### `update_climfile(year, trans_icedata=True)`
 
 This function transcribes climate parameters from the OSUVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by OSUVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
 
@@ -72,9 +70,7 @@ Earlier in the code, it calculates the
 
 `surfelev = surfelev + dha`
 
-```py
-update_rivers(year, FWA)
-```
+### `update_rivers(year, FWA)`
 
 This function takes the different sources which make up mass loss from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by OSUVic. 
 
