@@ -30,6 +30,8 @@ The oceanic and atmospheric bias corrections generally function as $T_{Mod} - (T
 
 Here, $(T_{ModCTL} - T_{Obs})$ is calculated in the upper section of the code block, with `work` read from the levitus dataset and `work2` read using the `loveclim_ocean_read` subroutine. This creates the `dtcor` variable, which is added to the ocean temperature to complete the bias correction.
 
+To remove the bias correction, comment out the line `tempocn(i,j) = tempocn(i,j) + dtcor(i,j)`.
+
 ## Atmospheric temperature bias correction
 
 The atmospheric bias correction is applied in `iceclimgcm.F` in `/pim/Code_em021623`, as follows:
