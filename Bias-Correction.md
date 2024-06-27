@@ -96,6 +96,8 @@ You can also use observations in place of bias corrections in the model (? the m
 
 To use observations in place model or bias-corrected model data, you'll need to make some small code edits. 
 
+### Ocean Temperature
+
 For the ocean temperatures, the code used in the bias corrections already reads in the observational ocean data (from the levitus dataset, found in `~/model_directory/pim/Data_levitus94`, saved as the variable `work`. In the code snippet from [above](#ocean-temperature-bias-correction), replace:
 
 ```f90
@@ -111,3 +113,44 @@ with
 ```
 
 This sets the ocean temperature variable (`tempocn`) to the observed ocean temperature (`work`).
+
+### Atmospheric Temperature
+
+Replace:
+```f90
+            tmon(im,i,j) = tmon(im,i,j) 
+     *                   + tmonobs(im,i,j)-tmonctl(im,i,j)
+     *                   + zdt
+```
+
+with
+
+```f90
+            tmon(im,i,j) = tmonobs(im,i,j)
+```
+
+### Precipitation
+
+Replace:
+```f90
+            pmon(im,i,j) = pmon(im,i,j) * zr
+!AAA no bias correction
+            if (tlapseprecip.ne.0.) then 
+              zdt = rlapse*(togobs(i,j)-togctl(i,j))
+              pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
+            endif
+```
+
+with 
+
+```f90
+!            pmon(im,i,j) = pmon(im,i,j) * zr
+cAAA no bias correction
+!           SBT: only use observations
+            pmon(im,i,j) = zavo
+!            if (tlapseprecip.ne.0.) then 
+!              zdt = rlapse*(togobs(i,j)-togctl(i,j))
+!              pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
+!            endif
+
+```
