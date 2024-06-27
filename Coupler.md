@@ -108,7 +108,13 @@ Next, it performs different actions depending on the value of `FWA` (stored as `
 * `elif FWI == 2:` This sets `runliq1 = runliq0` and `runfrz1 = runfrz0`, i.e. the freshwater flux is from the control run
 * `else:` FWI wasn't 0/1/2, throws an error and breaks
 
- 
+Next it aggregates the freshwater from the ice model grid onto the UVic grid, with a home brewed interpolation I can't follow, storing them as `runliq2` and `runfrz2`. See lines 368-372. 
+
+It then performs a freshwater flux correction, which is dependent on the `FWC` variable defined at the beginning of the function. If it's 0 (which it is in the code as of writing this section), the correction component is 0 and nothing changes.
+
+Lastly, it saves `runliq2` into `runliq` and `runfrz2` into `runfrz`, then writes them to the current timestep rivers file, copied initially from `/uvic/data/rivers.nc` into `/uvic/rivers/rivers.YEAR.nc`.
+
+
  
 
 
