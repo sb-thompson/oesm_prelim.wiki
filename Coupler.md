@@ -124,7 +124,9 @@ Lastly, it saves `runliq2` into `runliq` and `runfrz2` into `runfrz`, then write
 update_icedata(year)
 ```
 
+This reads in data about the ice sheet height/thickness and writes it to the `restart.nc` file used by the earth model. 
 
+If the coupler is running the first model year, 
  
 
 
