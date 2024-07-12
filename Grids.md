@@ -1,5 +1,7 @@
 Ocean temperature - UVic to ISM interpolation
 
+Same interpolation method (`ocn_int`) used on model and observed (woaa) temperatures.
+
 ### `iceocean.F`
 
 ```f90
