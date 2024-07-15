@@ -1,4 +1,28 @@
+## `iceocean.F`
 
+```f90
+2929 !:::::::::::::::::::::
+2930 #if defined (LOVECLIP)
+2931 !:::::::::::::::::::::
+2932 
+2933       subroutine loveclim_ocean_read (tempocn, maskwater, h, hw, vnull,
+2934      *                                ifforce, ifctl, timeice)
+...
+2983           call readloveclim (tempo, 'tocean', 1)
+...
+3052           call ocn_int (tempo, along,alatg,nlong,nlatg, vnull, tempicur,
+3053      *                  maskwaterdum, ifforce)
+...
+3090 !        Propagate into ice-grid ocean areas with null values 
+3091 !        (under shelves, or not ocean in Loveclim).
+3092 !        Do every call in case maskwater changes (could avoid by
+3093 !        propagating everywhere first call).
+3094 
+3095       if (ifctl.eq.0) then
+3096         call scopy (nx*ny, tempicur, 1, tempocn, 1)
+...
+3122       call love_ocn_ext (tempocn, maskwater, h, hw, vnull)      ! 777777
+```
 
 
 ## Figures
