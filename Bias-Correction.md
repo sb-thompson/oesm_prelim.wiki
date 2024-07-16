@@ -137,6 +137,7 @@ Replace:
 ```f90
             pmon(im,i,j) = pmon(im,i,j) * zr
 !AAA no bias correction
+!            pmon(im,i,j) = zavo
             if (tlapseprecip.ne.0.) then 
               zdt = rlapse*(togobs(i,j)-togctl(i,j))
               pmon(im,i,j) = pmon(im,i,j) * (2.**(zdt/tlapseprecip))
