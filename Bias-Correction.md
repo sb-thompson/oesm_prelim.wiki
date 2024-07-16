@@ -148,7 +148,7 @@ with
 
 ```f90
 !            pmon(im,i,j) = pmon(im,i,j) * zr
-cAAA no bias correction
+!AAA no bias correction
 !           SBT: only use observations
             pmon(im,i,j) = zavo
 !            if (tlapseprecip.ne.0.) then 
