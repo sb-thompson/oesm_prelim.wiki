@@ -30,5 +30,12 @@ gmake -f makeloveanom
 
 which will create a new sheet_loveanom.exe. Copy this file to `/ais`, and you have finished re-configuring the ice model.
 
+## ESM
 
+To compile a new version of UVic, required when you make any changes to mk.in, run the command:
+
+```sh
+mk e
+```
+in the `/uvic` directory.
 
