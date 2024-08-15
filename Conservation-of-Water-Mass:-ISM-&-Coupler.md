@@ -67,6 +67,35 @@ c           apply corrections for budgneg:
             calviceav(i,j)   = calviceav(i,j)   + zcalv*dt
 ```
 
+```f90
+c         as in setting of budgall in icectl, i.e.:
+          if (maskwaterprev(i,j).eq.0 .and. bedge(i,j).gt.0.) then
+            zfedge = 1.
+          else
+            zfedge = fedge(i,j)
+          endif
+c         budgall(i,j) = 
+c    *           (   budgsnow(i,j) - budgevap(i,j) 
+c    *             + budgrain(i,j) - baseperc(i,j) + basefrml(i,j)
+c    *             - oceanmelt(i,j)
+c    *           ) * zfedge
+c    *           - facemelt(i,j) - cliffmelt(i,j) - calvice(i,j)
+
+          zacc =   (   budgsnow(i,j)
+     *               + budgrain(i,j)
+     *             ) * zfedge
+          zabl =   (                 budgevap(i,j)
+     *                             + baseperc(i,j) - basefrml(i,j)
+     *               + oceanmelt(i,j)
+     *             ) * zfedge
+     *             + facemelt(i,j) + cliffmelt(i,j) + calvice(i,j)
+     *             - budgneg(i,j)
+
+          totacc  = totacc  + zacc*darea(i,j)*dt
+          totabl  = totabl  + zabl*darea(i,j)*dt
+
+```
+
 ### `iceutil.F`
 
 ```f90
