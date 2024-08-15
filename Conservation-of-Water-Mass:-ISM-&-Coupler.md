@@ -72,3 +72,26 @@ c           apply corrections for budgneg:
 ```f90
       dt  = 86400.
 ```
+
+### `icectl.F`
+
+```f90
+        do j=1,ny
+          do i=1,nx
+c           if sfc atmos budget is +ve over land, set fraction to 1:
+c           (also see comments in iceocean for shelf, fedge = 1)
+            if (maskwater(i,j).eq.0 .and. bedge(i,j).gt.0.) then
+              zfedge = 1.
+            else
+              zfedge = fedge(i,j)
+            endif
+            budgall(i,j) =
+     *                 (   budgsnow(i,j) - budgevap(i,j)
+     *                   + budgrain(i,j) - baseperc(i,j) + basefrml(i,j)
+     *                   - oceanmelt(i,j)
+     *                 ) * zfedge
+     *                 - facemelt(i,j)
+          enddo
+        enddo
+
+```
