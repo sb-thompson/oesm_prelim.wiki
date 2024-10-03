@@ -84,13 +84,16 @@ This function takes the different sources which make up mass loss from the Antar
 
 This function takes two parameters: `year` and `FWA`. `year` is the current model timestep and `FWA` is a user-defined variable configured earlier in the coupler which controls which modeled freshwater flux is being passed from the ISM to OSUVic. 
 
-Since this function has to interpolate between the ice model and OSUVic grids, it reads OSUVic latitude and longitude from the `/uvic/data/G_mskt.nc` file, stored as 'lat2` & `lon2` and in meshgrid form as `lats2` and `lons2`. It also calculates the area of the  from the OSUVic grid, (? used in later calculations):
+Since this function has to interpolate between the ice model and OSUVic grids, it reads OSUVic latitude and longitude from the `/uvic/data/G_mskt.nc` file, stored as 'lat2` & `lon2` and in meshgrid form as `lats2` and `lons2`. It also calculates the area of the  from the OSUVic grid, (? used in later calculations).
+
+The ISM lat/lon grid is read into `lat1` and `lon1`. Both  the lat/lon grids are used in the interpolation.
+
+The coupler script interpolates the ISM runoff onto the UVic grid manually. To complete it first, it calculates the locations on the ISM grid which will correspond to the UVic grid. It saves this information using arrays of values which correspond to the indices on the UVic grid which need to receive meltwater (`d_cij['ais']`) and True/False masks which store the locations on the ISM grid over which the meltwater needs to be summed up to move onto the UVic grid (`d_cjj['ais']`). 
+
 
 ```py
     areao = np.sum(3.6 * 1.8 * np.cos(lats2 * np.pi / 180) * (6.371e6 * np.pi / 180)**2 * (tmsk == 1))
 ```
-
-It also runs through a (to me at least) complicated process of creating masks which record the position of ice sheet discharge on the UVic grid, eventually stored as `d_cij['ais']` (an array of masks) and `d_cjj['ais']` (array of true/false masks). 
 
 The rest of the function deals with two runoff variables - `runliq` (liquid runoff) and `runfrz` (frozen runoff). Both are calculated in the ice model via different mass loss/gain sources and stored in the `fort.92.nc` file. From the ice model, the function reads in:
 
@@ -112,7 +115,15 @@ Next, it performs different actions depending on the value of `FWA` (stored as `
 * `elif FWI == 2:` This sets `runliq1 = runliq0` and `runfrz1 = runfrz0`, i.e. the freshwater flux is from the control run
 * `else:` FWI wasn't 0/1/2, throws an error and breaks
 
-Next it aggregates the freshwater from the ice model grid onto the UVic grid, with a home brewed interpolation I can't follow, storing them as `runliq2` and `runfrz2`. See lines 368-372. 
+Next it aggregates the freshwater from the ice model grid onto the UVic grid (see lines 368-372). For-looping through the `d_cij` and `d_cjj` variables calculated earlier, it sums the liquid and frozen runoff (`runliq1` and `runfrz1`) within each True/False mask (`jj`), divides it by the area of the UVic grid cell (`area`), and saves it in the corresponding coastal UVic grid cell. 
+
+```py
+if ice_sheet == 'ais':
+    for [i, j], jj in zip(d_cij[ice_sheet], d_cjj[ice_sheet]):
+        area = 3.6 * 1.8 * np.cos(lats2[i, j] * np.pi / 180) * (6.371e6 * np.pi / 180)**2
+        runliq2[i, j] = runliq1[jj].sum() / area
+        runfrz2[i, j] = runfrz1[jj].sum() / area
+```
 
 It then performs a freshwater flux correction, which is dependent on the `FWC` variable defined at the beginning of the function. If it's 0 (which it is in the code as of writing this section), the correction component is 0 and nothing changes.
 
