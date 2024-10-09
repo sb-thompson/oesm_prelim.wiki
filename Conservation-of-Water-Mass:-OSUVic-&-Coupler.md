@@ -149,6 +149,37 @@ At the very end, it calls `setbcx` to update the surface boundary condition for 
 
 ??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Update: no, it looks like discharge is in [g cm-2 s-1].
 
+### `therm.f`
+
+Now for the frozen runoff
+
+```f90
+!-----------------------------------------------------------------------
+!           LDW: add IS frozen runoff as sea ice
+!-----------------------------------------------------------------------
+! ericnote: dh is added to hice, so in units m???
+!               and runfrz is in units cm/s
+              dh = dh + runfrz(i,j) * dts
+! end ericmod
+
+!             adjust ocean fluxes for ice growth or melt
+              dhflxi = dh
+```
+
+```f90
+!-----------------------------------------------------------------------
+!           calculate new area and thickness from thermodynamics
+!-----------------------------------------------------------------------
+!           use minimum area (amin) of open water
+            ai = max(amin, aice(i,j,index))
+            aice3 = aice(i,j,index) + ((1.0 - ai)*max(c0, dho)/ho
+     &         + 0.5*min(c0, dhi)*ai/(hice(i,j,index) + epsln))
+!           update ice and snow thickness
+            hice3 = hice(i,j,index) + dh
+            hsno3 = hsno(i,j,index) + dhs
+```
+
+
 ## `embm.f`
 
 ```f90
