@@ -1,3 +1,34 @@
+### `rivmodel.F`
+
+```f90
+!-----------------------------------------------------------------------
+!     calculate discharge for each discharge point in each basin
+!     and add it to the fresh water flux
+!-----------------------------------------------------------------------
+
+      do j=2,jmtm1
+        do i=2,imtm1
+          n = ndis(i,j)
+          if (n .ne. 0) then
+            disch(i,j) = psum(n)*wdar(i,j)
+            sbc(i,j,isflx) = sbc(i,j,isflx) -socn*psum(n)*wdar(i,j)
+! ericmod (dawei), adding fwf term (below 5 lines)
+          ! LDW: add freshwater flux (fwf [g / cm**2 / s], read from
+          ! rivers.nc)
+! ericnote disch is in units kg/m2/s, so to convert from g/cm2:
+!       g/cm2*(100cm/m)**2*(1kg/1000g) = 10 kg/m2
+            disch(i,j) = disch(i,j) + runliq(i,j)
+            sbc(i,j,isflx) = sbc(i,j,isflx) -socn*runliq(i,j)
+!            print*,runliq(i,j)
+! end ericmod
+          endif
+        enddo
+      enddo
+      call setbcx (sbc(1,1,isflx), imt, jmt)
+```
+
+`isflx` = salt flux
+
 ### `gosbc.f`
 
 ```f90
@@ -30,6 +61,10 @@
         enddo
       enddo
 ```
+
+`ishum` = index for surface specific humidity
+
+`icemsk` = Antarctic ice mask, removes AIS
 
 ### `gosbc.F`
 
