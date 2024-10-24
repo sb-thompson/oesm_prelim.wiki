@@ -40,3 +40,20 @@ Using .f instead of .F since .F has a lot of optional/not included code
      &                      *icemsk(i,j)
 ```
 
+### `setembm.f`
+
+```f90
+!-----------------------------------------------------------------------
+!     set land ice data and tracer grid ocean mask
+!-----------------------------------------------------------------------
+
+      call icedata
+      dsealev = sealev
+
+      if (.not. init) then
+        fname = new_file_name ("restart_embm.nc")
+        inquire (file=trim(fname), exist=exists)
+        if (exists) call embm_rest_in (fname, is, ie, js, je)
+      endif
+
+```
