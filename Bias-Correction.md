@@ -1,6 +1,6 @@
 ## Overview
 
-In the ISM (? I don't think OSUVic does anything with bias correction), the model temperatures passed from OSUVic to the ISM can be bias corrections, i.e. (? adjusted from the calculated values based on differences between existing modeled values and observations). This (? does things).
+In the ISM (? I don't think UVic does anything with bias correction), the model temperatures passed from UVic to the ISM can be bias corrections, i.e. (? adjusted from the calculated values based on differences between existing modeled values and observations). This (? does things).
 
 There are three sections of the model which can be corrected - atmospheric temperature, ocean temperature, and precipitation. Here, we go over each individual correction, where it is found in the code, and any relevant background Schmitty see's fit to write down.
 
@@ -89,7 +89,7 @@ To remove the precipitation bias correction, comment out `pmon(im,i,j) = pmon(im
 
 ## On/Off
 
-To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get (? anomaly/obs information from 'coupled' files (in our case, OSUVic)).
+To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get (? anomaly/obs information from 'coupled' files (in our case, UVic)).
 
 
 ## Observations
