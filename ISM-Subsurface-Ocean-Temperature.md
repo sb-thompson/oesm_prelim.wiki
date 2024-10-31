@@ -89,7 +89,7 @@ Ocean temperature at 400 m, what is saved by ice model from fort.92
 * UVic mask for AIS includes ice shelves, ISM does not
 * Thought - Interpolation with null blows up?
 * Investigate - how does ISM interpolate UVic temperature to ISM grid?
-* ISM propagates ocean temperature under ice shelves using "contiguous neighbor iteration"
+* ISM propagates ocean temperature under ice shelves using contiguous neighbor iteration
 
 ## UVic - ISM Ocean Temp Pipeline
 
