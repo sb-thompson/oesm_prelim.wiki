@@ -4,7 +4,7 @@ In the coupler file, some of the functions are primarily used to exchange water 
 
 ### `climfile.nc` 
 
-The climfile transcribes climate and water mass information from UVic into the ice sheet model using the `climfile`. The climfiles are written by the coupler and found in the `/pim/climfiles` directory. Each file is named `DATE.nc`, with DATE representing the model timestep in years. One climfile is written per 1-year model timestep. The information in this file starts out in the `tavg.DATE.01.01.nc` file, written yearly by UVic (? but deleted at the end of a ?timestep? unless the year is an OSKIP year). From `tavg`, the coupler reads in the following variables:
+The climfile transcribes climate and water mass information from UVic into the ice sheet model using the `climfile`. The climfiles are written by the coupler and found in the `/pim/climfiles` directory. Each file is named `DATE.nc`, with DATE representing the model timestep in years. One climfile is written per 1-year model timestep. The information in this file starts out in the `tavg.DATE.01.01.nc` file, written yearly by UVic (deleted at the end of a timestep unless the year is an OSKIP year). From `tavg`, the coupler reads in the following variables:
 
 ```
 latitude, - UVic grid
@@ -41,18 +41,18 @@ runliqav  - total liquid runoff [m/yr]
 runfrozav - total frozen runoff [m/yr]
 ```
 
-`runliqav` is a sum of (VARIABLES), while `runfrozav` consists entirely of calving. In order to use this information in UVic, the coupler performs a series of unit conversion calculations:
+`runliqav` is a sum of different mass loss procceses from the ISM, while `runfrozav` consists entirely of calving. In order to use this information in UVic, the coupler performs a series of unit conversion calculations:
 
 ```
 runliq [g/cm2/s * m2] = runliqav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2] * 1 [g/cm3]
-runfroz [cm/s * m2]   = runfrozav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2]  
+runfrz [cm/s * m2]   = runfrozav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2]  
 ```
 
 The runoff variables are then interpolated to the ice model grid and the `[m2]` unit removed when runoff is divided by the area of the ISM grid cell. The final runoff values written to the `rivers.nc` file are:
 
 ```
 runliq [g/cm2/s] 
-runfroz [cm/s]  
+runfrz [cm/s]  
 ```
 
 ## `rivmodel.F`
@@ -108,7 +108,7 @@ The following code processes runoff from other parts of UVic (mainly from land w
 
 This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the runoff from that grid-cell into the `psum(n)` array. Run over each UVic grid cell, you get the integrated discharge for each river basin.
 
-What you're actually adding up is the surface boundary condition data for surface runoff (`sbc(i,j,iro)`), x/y size of a grid-cell (`dxt`, `dyt`), "cosine of "t" grid point latitude" (`cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
+What you're actually adding up is the surface boundary condition data for surface runoff (`sbc(i,j,iro)`), x/y size of a grid-cell (`dxt`, `dyt`), "cosine of "t" grid point latitude" (`cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (just AIS). Adding the precip to `psum` (itself) works to sum up each grid cell. 
 
 ```f90
  
@@ -147,7 +147,7 @@ Next, it adds the liquid runoff (`runliq`) from the `rivers.nc` file (produced b
 
 At the very end, it calls `setbcx` to update the surface boundary condition for salt flux.
 
-??? Missing unit conversion in `disch(i,j) = disch(i,j) + runliq(i,j)`?? I don't see the x 10 in the code. Am I missing something? Update: no, it looks like discharge is in [g cm-2 s-1].
+Note: Missing unit conversion (x 10) in `disch(i,j) = disch(i,j) + runliq(i,j)` noted in comment. It looks like discharge varaible is in [g cm-2 s-1].
 
 ### `therm.f`
 
