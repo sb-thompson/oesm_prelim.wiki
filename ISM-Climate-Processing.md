@@ -239,7 +239,7 @@ Reads in control ocean information
       rcode = nf_open(cfile, nf_nowrite, ncid)
 ```
 
-Does something with gaussian grids here. Oh joy.
+Does something with gaussian grids here.
 
 ```f90
       do im=1,nmonin
