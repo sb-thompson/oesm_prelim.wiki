@@ -1,6 +1,6 @@
 ## Overview
 
-In order for the *OSUVic ESM* and *PSUI ISM* to work together, a mechanism is needed to coordinate and exchange information between the two models. This is often called a coupler. For _OESM_, the coupler is a python script which directs the ESM and ISM runs and, through reading & writing netCDF files, allows the two models to exchange information. 
+In order for the *UVic ESM* and *PSUI ISM* to work together, a mechanism is needed to coordinate and exchange information between the two models. This is often called a coupler. For _OESM_, the coupler is a python script which directs the ESM and ISM runs and, through reading & writing netCDF files, allows the two models to exchange information. 
 
 Here, the coupler is contained in a single python script, typically titled *MODEL_RUN_NAME.py*. This script is called by a .q file (typically run_name.q), which calls the coupler script and provides the necessary user-inputted run parameters. 
 
@@ -43,9 +43,9 @@ The following section reviews the major functions defined and used in the couple
 update_climfile(year, trans_icedata=True)
 ```
 
-This function transcribes climate parameters from the OSUVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by OSUVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
+This function transcribes climate parameters from the UVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by UVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
 
-* latitude & longitude - `lat1` & `lat2` - coordinates for OSUVic
+* latitude & longitude - `lat1` & `lat2` - coordinates for UVic
 * A_sat - `sat` - surface air temperature
 * F_precip - `pre` - precipitation
 * F_evap - `eva` - surface evaporation
@@ -80,11 +80,11 @@ Earlier in the code, it calculates the
 update_rivers(year, FWA)
 ```
 
-This function takes the different sources which make up mass loss from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by OSUVic. 
+This function takes the different sources which make up mass loss from the Antarctic ice sheet (namely freshwater discharge, calving, and surface evaporation) and transcribes them into the correct forms/files needed by UVic. 
 
-This function takes two parameters: `year` and `FWA`. `year` is the current model timestep and `FWA` is a user-defined variable configured earlier in the coupler which controls which modeled freshwater flux is being passed from the ISM to OSUVic. 
+This function takes two parameters: `year` and `FWA`. `year` is the current model timestep and `FWA` is a user-defined variable configured earlier in the coupler which controls which modeled freshwater flux is being passed from the ISM to UVic. 
 
-Since this function has to interpolate between the ice model and OSUVic grids, it reads OSUVic latitude and longitude from the `/uvic/data/G_mskt.nc` file, stored as 'lat2` & `lon2` and in meshgrid form as `lats2` and `lons2`. It also calculates the area of the  from the OSUVic grid, (? used in later calculations).
+Since this function has to interpolate between the ice model and UVic grids, it reads UVic latitude and longitude from the `/uvic/data/G_mskt.nc` file, stored as 'lat2` & `lon2` and in meshgrid form as `lats2` and `lons2`. It also calculates the area of the  from the UVic grid, (? used in later calculations).
 
 The ISM lat/lon grid is read into `lat1` and `lon1`. Both  the lat/lon grids are used in the interpolation.
 
