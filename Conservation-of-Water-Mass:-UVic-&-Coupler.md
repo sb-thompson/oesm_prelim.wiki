@@ -1,13 +1,13 @@
 ## Mass moved through coupler
 
-In the coupler file, some of the functions are primarily used to exchange water mass between the OSUVic and ISM models. The Coupler page goes into greater detail, but we list the water mass information exchanged below for reference.
+In the coupler file, some of the functions are primarily used to exchange water mass between the UVic and ISM models. The Coupler page goes into greater detail, but we list the water mass information exchanged below for reference.
 
 ### `climfile.nc` 
 
-The climfile transcribes climate and water mass information from OSUVic into the ice sheet model using the `climfile`. The climfiles are written by the coupler and found in the `/pim/climfiles` directory. Each file is named `DATE.nc`, with DATE representing the model timestep in years. One climfile is written per 1-year model timestep. The information in this file starts out in the `tavg.DATE.01.01.nc` file, written yearly by OSUVic (? but deleted at the end of a ?timestep? unless the year is an OSKIP year). From `tavg`, the coupler reads in the following variables:
+The climfile transcribes climate and water mass information from UVic into the ice sheet model using the `climfile`. The climfiles are written by the coupler and found in the `/pim/climfiles` directory. Each file is named `DATE.nc`, with DATE representing the model timestep in years. One climfile is written per 1-year model timestep. The information in this file starts out in the `tavg.DATE.01.01.nc` file, written yearly by UVic (? but deleted at the end of a ?timestep? unless the year is an OSKIP year). From `tavg`, the coupler reads in the following variables:
 
 ```
-latitude, - OSUVic grid
+latitude, - UVic grid
 longitude  
 A_sat     - surface air temperature [°C]
 F_precip  - precipitation []
@@ -28,11 +28,11 @@ precip    = F_precip [] x 31536.0 []
 evap      = F_evap [] x 31536.0 []
 ```
 
-This concludes the water mass transfer from OSUVic to the ISM.
+This concludes the water mass transfer from UVic to the ISM.
 
 ### `rivers.nc`
 
-The `rivers.nc` file, written by the coupler, is used to transcribe the water mass (liquid and frozen) lost by the Antarctic ice sheet into OSUVic. While options exist in the `update_rivers` function to use static or no freshwater flux, we are only interested in the dynamic water flux option here (see coupler page for more details).
+The `rivers.nc` file, written by the coupler, is used to transcribe the water mass (liquid and frozen) lost by the Antarctic ice sheet into UVic. While options exist in the `update_rivers` function to use static or no freshwater flux, we are only interested in the dynamic water flux option here (see coupler page for more details).
 
 The water mass lost is read in from the ISM model through the `fort.92.nc` file, found in `/pim/ais`, which is updated every 1-year timestep with a wide range of ice model outputs. The variables used to get runoff are as follows:
 
@@ -41,7 +41,7 @@ runliqav  - total liquid runoff [m/yr]
 runfrozav - total frozen runoff [m/yr]
 ```
 
-`runliqav` is a sum of (VARIABLES), while `runfrozav` consists entirely of calving. In order to use this information in OSUVic, the coupler performs a series of unit conversion calculations:
+`runliqav` is a sum of (VARIABLES), while `runfrozav` consists entirely of calving. In order to use this information in UVic, the coupler performs a series of unit conversion calculations:
 
 ```
 runliq [g/cm2/s * m2] = runliqav [m/yr] / 31556926.0 [s/yr] * 100 [cm/m] * area [m2] * 1 [g/cm3]
@@ -57,7 +57,7 @@ runfroz [cm/s]
 
 ## `rivmodel.F`
 
-This code deals with water discharge in OSUVic, and thus is what we pass the ISM runoff to in order to integrate it into the OSUVic. I won't list it here, but the `rivmodel.F` file reads in `rivers.nc` on lines 193-219, fairly straightforward, bringing in the variables:
+This code deals with water discharge in UVic, and thus is what we pass the ISM runoff to in order to integrate it into the UVic. I won't list it here, but the `rivmodel.F` file reads in `rivers.nc` on lines 193-219, fairly straightforward, bringing in the variables:
 
 ```
 runliq [g/cm2/s] 
@@ -79,7 +79,7 @@ runfrz [cm/s]
 
 The above code creates a mask for the antarctic ice sheet; on the lat/lon grid, it takes the `aicel` mask (1 where land ice, fraction where part land ice, and 0 where no land ice) and essentially flips it. Where we have 1 on `aicel`, the `1. - aicel` flips it, so that we have 0 where land ice. Multiplying this structure (`icemsk`) means that any variable will zero-out where there is land ice, and fraction down where there is a fraction of land ice. 
 
-The following code processes runoff from other parts of OSUVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins. 
+The following code processes runoff from other parts of UVic (mainly from land where the precipitation exceeded the water removed through soil moisture) and passes it to the appropriate river basins. 
 
 ![River Basin](https://github.com/sb-thompson/oesm_prelim/assets/171873780/a8bc2fdd-89a9-45b3-93d7-43b8b33bcfa4)
 
@@ -106,7 +106,7 @@ The following code processes runoff from other parts of OSUVic (mainly from land
       enddo
 ```
 
-This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the runoff from that grid-cell into the `psum(n)` array. Run over each OSUVic grid cell, you get the integrated discharge for each river basin.
+This sums the precipitation over each basin. The `nriv` variable contains the masks for each numbered river basin and `psum` is an array the length of the number of river basins. Essentially, this code block goes over each grid cell, takes the river basin number(`n = nriv(i,j)`), and if the river basin number isn't 0, adds the runoff from that grid-cell into the `psum(n)` array. Run over each UVic grid cell, you get the integrated discharge for each river basin.
 
 What you're actually adding up is the surface boundary condition data for surface runoff (`sbc(i,j,iro)`), x/y size of a grid-cell (`dxt`, `dyt`), "cosine of "t" grid point latitude" (`cst`), multipled by the ice mask (`icemsk`), which zeros out precipitation over land ice (? just ais?). Adding the precip to `psum` (itself) works to sum up each grid cell. 
 
@@ -139,11 +139,11 @@ What you're actually adding up is the surface boundary condition data for surfac
 
 ```
 
-This calculates the total discharge for each discharge point (`ndis`) and hands it over to the rest of OSUVic. For each grid-cell, it looks to see if there is a discharge point at that point. If there is, it takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the local `disch` ("discharge from continents (g cm-2 s-1)") variable. 
+This calculates the total discharge for each discharge point (`ndis`) and hands it over to the rest of UVic. For each grid-cell, it looks to see if there is a discharge point at that point. If there is, it takes the `psum` variable from earlier, multiplies it by `wdar` ("discharge weights over discharge area", see `riv.h`), adds it to the local `disch` ("discharge from continents (g cm-2 s-1)") variable. 
 
 It then updates the surface boundary conditions for salt flux by taking the current surface boundary conditions for salt flux (`isflx`) and subtracting the average ocean sea surface salinity (`socn`) multiplied by the total basin discharge (`psum`) x discharge weights (`wdar`).
 
-Next, it adds the liquid runoff (`runliq`) from the `rivers.nc` file (produced by the ISM) into the discharge variable (`disch`). It also updates surface boundary condition for salt flux again using the same processes as above. This effectively passes the liquid runoff mass flux from the ISM to OSUVic.  
+Next, it adds the liquid runoff (`runliq`) from the `rivers.nc` file (produced by the ISM) into the discharge variable (`disch`). It also updates surface boundary condition for salt flux again using the same processes as above. This effectively passes the liquid runoff mass flux from the ISM to UVic.  
 
 At the very end, it calls `setbcx` to update the surface boundary condition for salt flux.
 
@@ -217,7 +217,7 @@ This section of the code is what calculates the surface boundary condition for s
           endif
 ```
 
-OSUVic gets land-based runoff from taking the water mass absorbed by soil moisture and, if there is any excess, adding that to liquid runoff from land. This section in the code calculates soil moisture and stores any excess water mass as runoff.  The code looks for grid-cells where `tmsk .lt. 0.5 .and. land_map .eq. 0` (the ocean mask is less than 0.5 and land exists, see below for how `land_map` is created). It calculates the soil moisture absorption from surface specific humidity (`ishum`, +), precipitation (`precip`, -), and precipitation as snow (`psno`, +). 
+UVic gets land-based runoff from taking the water mass absorbed by soil moisture and, if there is any excess, adding that to liquid runoff from land. This section in the code calculates soil moisture and stores any excess water mass as runoff.  The code looks for grid-cells where `tmsk .lt. 0.5 .and. land_map .eq. 0` (the ocean mask is less than 0.5 and land exists, see below for how `land_map` is created). It calculates the soil moisture absorption from surface specific humidity (`ishum`, +), precipitation (`precip`, -), and precipitation as snow (`psno`, +). 
 
 Next, it takes soil moisture (`soilm`), subtracts the specific humidity flux (`ishum`) times the timestep (`dts`), (? takes a max), (? sets another part of `soilm` equal to the original soil moisture). Then, the code checks if the soil moisture is greater than the field capacity of soil water (`soilmax`)
 
@@ -251,4 +251,4 @@ This create the `land_map` used above. Functionally, it looks at the `aicel` and
 
 ## Notes
 
-So when OSUVic calculates runoff, it does take humidity (? evap for us?) into account, as the land runoff variable accounts for water mass loss due to humidity. Since the liquid runoff from the ice model also takes evaporation into account (it's used when calculating the mass balance), then the land and ice runoff both account for evaporation, and it may not be the source of our ice vs salinity problem.
+So when UVic calculates runoff, it does take humidity (? evap for us?) into account, as the land runoff variable accounts for water mass loss due to humidity. Since the liquid runoff from the ice model also takes evaporation into account (it's used when calculating the mass balance), then the land and ice runoff both account for evaporation, and it may not be the source of our ice vs salinity problem.
