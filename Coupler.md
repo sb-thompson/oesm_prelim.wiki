@@ -43,7 +43,7 @@ The following section reviews the major functions defined and used in the couple
 update_climfile(year, trans_icedata=True)
 ```
 
-This function transcribes climate parameters from the UVic model to the ISM by reading (?annually averaged?) output from the *tavg.DATE.nc*  file written by UVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
+This function transcribes climate parameters from the UVic model to the ISM by reading (annually averaged) output from the *tavg.DATE.nc*  file written by UVic and writing it to the *climfile* read by the ISM. From the *tavg.DATE.nc* file, the coupler reads in the following variables:
 
 * latitude & longitude - `lat1` & `lat2` - coordinates for UVic
 * A_sat - `sat` - surface air temperature
@@ -137,7 +137,7 @@ update_icedata(year)
 
 This reads in data about the ice sheet height/thickness and writes it to the `restart.nc` file used by the earth model. 
 
-If the coupler is running the first model year, 
+If the coupler is running the first model year, (to be continued...)
  
 
 
