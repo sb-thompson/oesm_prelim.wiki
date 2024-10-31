@@ -1,8 +1,8 @@
 ## Overview
 
-In the ISM (? I don't think UVic does anything with bias correction), the model temperatures passed from UVic to the ISM can be bias corrections, i.e. (? adjusted from the calculated values based on differences between existing modeled values and observations). This (? does things).
+In the ISM, the model temperatures passed from UVic to the ISM can be bias corrected, i.e. adjusted from the model's calculated values based on differences between existing modeled values and observations).
 
-There are three sections of the model which can be corrected - atmospheric temperature, ocean temperature, and precipitation. Here, we go over each individual correction, where it is found in the code, and any relevant background Schmitty see's fit to write down.
+There are three climate inputs which can be corrected - atmospheric temperature, ocean temperature, and precipitation. Here, we go over each individual correction, where it is found in the code, and any relevant background.
 
 ## Ocean temperature bias correction
 
@@ -51,13 +51,13 @@ c        Apply anomaly to air temp (additive) and precip (multiplic.)
       enddo
 ```
 
-The atmospheric bias correction follows the same underlying structure as the oceanic temperature bias correction: $T_{Mod} - (T_{ModCTL} - T_{Obs})$, with the `tmonobs` variable read from the racmo dataset and `tmonctl` (? read from somewhere). (? zdt has something to do with the lapse rate.
+The atmospheric bias correction follows the same underlying structure as the oceanic temperature bias correction: $T_{Mod} - (T_{ModCTL} - T_{Obs})$, with the `tmonobs` variable read from the racmo dataset and `tmonctl`. `zdt` adds an additional correction for the lapse rate.
 
 To remove the bias correction, comment out the lines `+ tmonobs(im,i,j)-tmonctl(im,i,j)` and `+ zdt`.
 
 ## Precipitation bias correction
 
-The bias correction for precipitation is (? I'm pretty sure) applied in the `iceclimgcm.F` file in `/pim/Code_em021623`. The larger code section is as follows:
+The bias correction for precipitation is applied in the `iceclimgcm.F` file in `/pim/Code_em021623`. The larger code section is as follows:
 
 ```f90
       do j=1,ny
@@ -83,18 +83,18 @@ The line `pmon(im,i,j) = pmon(im,i,j) * zr`f90 (uncommented in the sample above)
 
 The precipitation bias correction generally functions as: $P_{Mod}*P_{Obs}/P_{ModCTL}$
 
-(? double check this ?) `pmon` stores precipitation while `zr` is the bias correction. 
+`pmon` stores precipitation while `zr` is the bias correction. 
 
 To remove the precipitation bias correction, comment out `pmon(im,i,j) = pmon(im,i,j) * zr`
 
 ## On/Off
 
-To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get (? anomaly/obs information from 'coupled' files (in our case, UVic)).
+To actually use this anomaly method, you need to have certain flags turned on in the ice model code. In the `makeloveanom` file, there is a section for `DFLAGS` which allows you to turn on and off model functionalities. To use this anomaly method, the flags: `-DLOVECLIP -DLOVEANOM -DRACANTOBS -DATMOSDTRACMO=2.4` all need to be included. This allows the ice model to get the relevant climate information from 'coupled' files (in our case, UVic).
 
 
 ## Observations
 
-You can also use observations in place of bias corrections in the model (? the model needs to read in the observations anyways). The goal with running the model with observations is to get a realistic ice sheet, allowing us to benchmark the model and maybe identify any outstanding issues (such as mass conservation).
+You can also use observations in place of bias corrections in the model (the model needs to read in the observations anyways). The goal with running the model with observations is to get a realistic ice sheet, allowing us to benchmark the model and maybe identify any outstanding issues (such as mass conservation).
 
 To use observations in place model or bias-corrected model data, you'll need to make some small code edits. 
 
