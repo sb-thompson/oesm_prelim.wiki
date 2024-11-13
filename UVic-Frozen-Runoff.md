@@ -51,3 +51,14 @@
             sbc(i,j,isflx) = sbc(i,j,isflx) + fs*flux(i,j,ishum)
      &                      *icemsk(i,j)
 ```
+
+### `rivmodel.f`
+
+```f90
+! ericnote, this is the orig vs i had for runfrz, not sure why
+!        call getvara ('runfrz', iou, imt*jmt, ib, ic, runfrz, c1, c0)
+        call getvara ('runfrz', iou, imtm2*jmtm2, ib, ic, tmpij, c1, c0)
+        wdar(2:imtm1,2:jmtm1) = tmpij(1:imtm2,1:jmtm2)
+        call embmbc (wdar)
+        runfrz(:,:) = wdar(:,:)
+```
