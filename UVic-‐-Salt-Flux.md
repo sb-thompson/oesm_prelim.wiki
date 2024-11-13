@@ -1,6 +1,10 @@
 ### `rivmodel.F`
 
 ```f90
+      subroutine rivmodel
+
+...
+
 !-----------------------------------------------------------------------
 !     calculate discharge for each discharge point in each basin
 !     and add it to the fresh water flux
@@ -32,6 +36,10 @@
 ### `gosbc.f`
 
 ```f90
+      subroutine gosbc (is, ie, js, je)
+
+      fs = -socn/atatm
+
 !-----------------------------------------------------------------------
 !     calculate average net fluxes. convert heat flux to cal/cm**2/s
 !     from kW/m**2 and fresh water flux (cm/s) to an apparent salt
@@ -66,8 +74,4 @@
 
 `icemsk` = Antarctic ice mask, removes AIS
 
-### `gosbc.F`
-
-```f90
-Same as above (I think), with more options...
-```
+`tmsk` = Ocean mask
