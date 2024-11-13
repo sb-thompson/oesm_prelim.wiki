@@ -1,5 +1,7 @@
 ### `therm.f`
 
+`runfrz`, `dh`, and `hice`/`hice3` code
+
 ```f90
           hice3 = hice(i,j,index)
 
@@ -30,12 +32,48 @@
           hice(i,j,1) = hice(i,j,2)
           hice(i,j,2) = hice3
 
-
 ```
+
+
+`dhflxi` code
+
+```f90
+      ff = rhoice*flice
+      ffs = rhosno*flice
+
+...
+
+!-----------------------------------------------------------------------
+!             calculate total change in snow volume on land
+!             allocate snowmelt to flux for input to bucket
+!-----------------------------------------------------------------------
+
+              flux(i,j,ishum) = flux(i,j,ishum) + dhs*rhosno/dts
+
+...
+
+!-----------------------------------------------------------------------
+!           adjust fluxes to the ocean due to ice melt or growth
+!-----------------------------------------------------------------------
+            if (addflxa) then
+              flux(i,j,isat) = flux(i,j,isat) + ff*dhflxi + ffs*dhflxs
+              flux(i,j,ishum) = flux(i,j,ishum) - rhoice*dhflxi
+     &                        - rhosno*dhflxs
+            endif
+```
+
+`dhflxi` is a variable that deals with ocean flux, specifically it looks like it's the sea-ice thickness. `isat`is the 'index for surface air temperature' and `ishum` is the 'index for surface specific humidity' (`atm.h`). I think `dhflxs` is a snow flux? 
+
+`flice` is the 'latent heat of fusion of ice (cm2 s-2)', `rhoice` is the 'ice density (g cm-3)', `rhosno` is the 'snow density (g cm-3)' (`cembm.h`)
+
 
 ### `gosbc.f`
 
 ```f90
+      fs = -socn/atatm
+
+...
+
 !-----------------------------------------------------------------------
 !     calculate average net fluxes. convert heat flux to cal/cm**2/s
 !     from kW/m**2 and fresh water flux (cm/s) to an apparent salt
@@ -62,3 +100,5 @@
         call embmbc (wdar)
         runfrz(:,:) = wdar(:,:)
 ```
+
+Reads in runfrz, doesn't do any unit conversions (`c1` and `co` don't multiply or add/subtract anything), saves variable to `runfrz`, reads in if rivers.nc file exists.
