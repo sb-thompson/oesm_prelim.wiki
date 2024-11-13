@@ -3,6 +3,10 @@
 `runfrz`, `dh`, and `hice`/`hice3` code
 
 ```f90
+      subroutine therm  (is, ie, js, je)
+
+...
+
           hice3 = hice(i,j,index)
 
 ...
@@ -32,12 +36,22 @@
           hice(i,j,1) = hice(i,j,2)
           hice(i,j,2) = hice3
 
+...
+
+!-----------------------------------------------------------------------
+!     set boundary conditions
+!-----------------------------------------------------------------------
+      call embmbc (hice(1,1,2))
 ```
 
 
 `dhflxi` code
 
 ```f90
+      subroutine therm  (is, ie, js, je)
+
+...
+
       ff = rhoice*flice
       ffs = rhosno*flice
 
