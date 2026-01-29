@@ -6,7 +6,7 @@ Here, we intended to guide users through basic **model** set-up, editing the par
 
 ## Create new run
 
-To start a new run, you need to first copy over a template folder (ex: *uvic-pim_11_atmC_template*). The template contains all of the earth system model (ESM) code in the */uvic* folder and the ice model (ISM) in the */pim* folder. It's important to copy a template instead of a model which has already been run, since a folder with a completed model run with contain ~100's of GB of output files, which are not conducive to copying.
+To start a new run, you need to first copy over a template folder (ex: *uvic-pim_11_atmC_template*). The template contains all of the earth system model (ESM) code in the */uvic* folder and the ice model (ISM) in the **_/pim_** folder. It's important to copy a template instead of a model which has already been run, since a folder with a completed model run with contain ~100's of GB of output files, which are not conducive to copying.
 
 When you create a run, or restart an existing run, you need to reset the restart files. Restart files are snapshots of the ESM and ISM which give the coupled model the conditions to start the run on. These files are created at the end of a model run, and can be used to either continue that run (no copying needed) or to start an entirely new run from an existing benchmark. 
 
